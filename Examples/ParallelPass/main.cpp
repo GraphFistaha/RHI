@@ -26,7 +26,6 @@ static constexpr uint32_t Indices[] = {0, 1, 2};
 struct Renderer
 {
   explicit Renderer(RHI::IContext & ctx, RHI::FramebufferPtr framebuffer);
-  ~Renderer();
   // draw scene in parallel
   void UpdateGeometry(std::span<float> newVertices);
   /// @brief Returns the recorded triangle render pass for submission.
@@ -35,13 +34,13 @@ struct Renderer
 private:
   RHI::IContext * m_context = nullptr;
   RHI::FramebufferPtr m_fbo;
-  RHI::RenderPassPtr m_renderPass;
   /// subpass which can be executed in parallel
   RHI::PipelinePtr m_pipeline = nullptr;
 
   /// some data for frame
-  RHI::IBufferGPU * m_vertexBuffer = nullptr;
-  RHI::IBufferGPU * m_indexBuffer = nullptr;
+  RHI::BufferPtr m_vertexBuffer = nullptr;
+  RHI::BufferPtr m_indexBuffer = nullptr;
+  RHI::RenderPassPtr m_renderPass;
 };
 
 std::atomic_bool m_running = true;
@@ -75,10 +74,10 @@ int main()
   gpuTraits.require_presentation = true;
   std::unique_ptr<RHI::IContext> ctx = RHI::CreateContext(gpuTraits, ConsoleLog);
 
-  auto framebuffer = ctx->CreateFramebuffer();
-  RHI::IAttachment * colorAttachment =
+  RHI::AttachmentPtr colorAttachment =
     ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
-  framebuffer->AddAttachment(0, colorAttachment);
+  auto framebuffer = ctx->CreateFramebuffer();
+  framebuffer->AddAttachment(0, colorAttachment.get());
 
   Renderer triangleRenderer(*ctx, framebuffer);
 
@@ -100,6 +99,9 @@ int main()
   m_running = false;
   newThread.join();
 
+  // Finish submitted GPU work before releasing resource owners.
+  ctx->ClearResources();
+  window.onResize = {};
   return 0;
 }
 
@@ -136,17 +138,11 @@ Renderer::Renderer(RHI::IContext & ctx, RHI::FramebufferPtr framebuffer)
     auto extent = m_fbo->GetExtent();
     process->SetViewport(static_cast<float>(extent[0]), static_cast<float>(extent[1]));
     process->SetScissor(0, 0, static_cast<uint32_t>(extent[0]), static_cast<uint32_t>(extent[1]));
-    process->BindVertexBuffer(0, m_vertexBuffer, 0);
-    process->BindIndexBuffer(m_indexBuffer, RHI::IndexType::UINT32);
+    process->BindVertexBuffer(0, m_vertexBuffer.get(), 0);
+    process->BindIndexBuffer(m_indexBuffer.get(), RHI::IndexType::UINT32);
     process->DrawIndexedVertices(IndicesCount, 1);
   }
   m_renderPass = std::move(process);
-}
-
-Renderer::~Renderer()
-{
-  m_context->DeleteBuffer(m_vertexBuffer);
-  m_context->DeleteBuffer(m_indexBuffer);
 }
 
 RHI::RenderPassPtr Renderer::GetRenderPass() const

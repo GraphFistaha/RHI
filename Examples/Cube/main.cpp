@@ -111,25 +111,27 @@ int main()
   gpuTraits.require_geometry_shaders = true;
   std::unique_ptr<RHI::IContext> ctx = RHI::CreateContext(gpuTraits, ConsoleLog);
 
-  auto framebuffer = ctx->CreateFramebuffer();
-  auto * surfaceAttachment =
+  auto surfaceAttachment =
     ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
-  auto * depthAttachment = ctx->CreateAttachment(RHI::ImageFormat::DEPTH_STENCIL,
-                                                 surfaceAttachment->GetDescription().extent,
-                                                 RHI::RenderBuffering::Triple,
-                                                 RHI::SamplesCount::Eight);
-  auto * colorAttachment =
+  auto depthAttachment = ctx->CreateAttachment(RHI::ImageFormat::DEPTH_STENCIL,
+                                               surfaceAttachment->GetDescription().extent,
+                                               RHI::RenderBuffering::Triple,
+                                               RHI::SamplesCount::Eight);
+  auto colorAttachment =
     ctx->CreateAttachment(RHI::ImageFormat::RGBA8, surfaceAttachment->GetDescription().extent,
                           RHI::RenderBuffering::Triple, RHI::SamplesCount::Eight);
 
-  framebuffer->AddAttachment(2, surfaceAttachment);
-  framebuffer->AddAttachment(1, depthAttachment);
-  framebuffer->AddAttachment(0, colorAttachment);
+  auto framebuffer = ctx->CreateFramebuffer();
+  framebuffer->AddAttachment(2, surfaceAttachment.get());
+  framebuffer->AddAttachment(1, depthAttachment.get());
+  framebuffer->AddAttachment(0, colorAttachment.get());
 
+  const auto floorTexture = UploadTexture("floor.jpg", ctx.get(), false);
+  const auto containerTexture = UploadTexture("container.png", ctx.get(), false);
   CubesRenderer renderer(*ctx);
   renderer.BindDrawSurface(framebuffer);
-  renderer.BindTexture(0, UploadTexture("floor.jpg", ctx.get(), false));
-  renderer.BindTexture(1, UploadTexture("container.png", ctx.get(), false));
+  renderer.BindTexture(0, floorTexture.get());
+  renderer.BindTexture(1, containerTexture.get());
 
   window.onResize = [framebuffer, &window, &camera, &renderer](int width, int height)
   {
@@ -165,5 +167,8 @@ int main()
     });
 
   game_thread.join();
+  // Finish submitted GPU work before releasing resource owners.
+  ctx->ClearResources();
+  window.onResize = {};
   return 0;
 }

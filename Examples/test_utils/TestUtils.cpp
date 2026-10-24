@@ -1,4 +1,4 @@
-#include "TestUtils.hpp"
+﻿#include "TestUtils.hpp"
 
 #include <algorithm>
 #include <cassert>
@@ -33,7 +33,7 @@ void ConsoleLog(RHI::LogMessageStatus status, const std::string & message)
   }
 }
 
-RHI::ITexture * UploadTexture(const char * path, RHI::IContext * ctx, bool with_alpha,
+RHI::TexturePtr UploadTexture(const char * path, RHI::IContext * ctx, bool with_alpha,
                               bool useMips /* = false*/)
 {
   int w = 0, h = 0, channels = 3;
@@ -70,7 +70,7 @@ RHI::ITexture * UploadTexture(const char * path, RHI::IContext * ctx, bool with_
   return texture;
 }
 
-RHI::ITexture * UploadLayeredTexture(RHI::IContext * ctx,
+RHI::TexturePtr UploadLayeredTexture(RHI::IContext * ctx,
                                      const std::vector<std::filesystem::path> & paths,
                                      bool with_alpha, bool useMips /* = false*/)
 {
@@ -128,7 +128,7 @@ RHI::ITexture * UploadLayeredTexture(RHI::IContext * ctx,
   return texture;
 }
 
-RHI::ITexture * BuildAtlasTexture(RHI::IContext * ctx, uint16_t atlasSize,
+RHI::TexturePtr BuildAtlasTexture(RHI::IContext * ctx, uint16_t atlasSize,
                                   const std::vector<std::filesystem::path> & paths, bool with_alpha,
                                   bool useMips)
 {

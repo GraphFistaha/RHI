@@ -1,4 +1,4 @@
-#include <cmath>
+﻿#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -64,39 +64,38 @@ int main()
   gpuTraits.require_presentation = true;
   std::unique_ptr<RHI::IContext> ctx = RHI::CreateContext(gpuTraits, ConsoleLog);
 
-  RHI::IFramebuffer * framebuffer = ctx->CreateFramebuffer();
-  { // create attachments
-    auto * surfaceAttachment =
-      ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
-    auto * lastColorAttachment = ctx->CreateAttachment(surfaceAttachment->GetDescription().format,
-                                                       surfaceAttachment->GetDescription().extent,
-                                                       RHI::RenderBuffering::Triple,
-                                                       RHI::SamplesCount::Eight);
-    auto * depthAttachment = ctx->CreateAttachment(RHI::ImageFormat::DEPTH_STENCIL,
+  // Create attachments and retain their owners throughout rendering.
+  auto surfaceAttachment =
+    ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
+  auto lastColorAttachment = ctx->CreateAttachment(surfaceAttachment->GetDescription().format,
                                                    surfaceAttachment->GetDescription().extent,
                                                    RHI::RenderBuffering::Triple,
                                                    RHI::SamplesCount::Eight);
+  auto depthAttachment = ctx->CreateAttachment(RHI::ImageFormat::DEPTH_STENCIL,
+                                               surfaceAttachment->GetDescription().extent,
+                                               RHI::RenderBuffering::Triple,
+                                               RHI::SamplesCount::Eight);
 
-    auto * sumColorAttachment = ctx->CreateAttachment(surfaceAttachment->GetDescription().format,
-                                                      surfaceAttachment->GetDescription().extent,
-                                                      RHI::RenderBuffering::Triple,
-                                                      RHI::SamplesCount::Eight);
-    auto * countFragmentsAttachment =
-      ctx->CreateAttachment(RHI::ImageFormat::R8, surfaceAttachment->GetDescription().extent,
-                            RHI::RenderBuffering::Triple, RHI::SamplesCount::Eight);
+  auto sumColorAttachment = ctx->CreateAttachment(surfaceAttachment->GetDescription().format,
+                                                  surfaceAttachment->GetDescription().extent,
+                                                  RHI::RenderBuffering::Triple,
+                                                  RHI::SamplesCount::Eight);
+  auto countFragmentsAttachment =
+    ctx->CreateAttachment(RHI::ImageFormat::R8, surfaceAttachment->GetDescription().extent,
+                          RHI::RenderBuffering::Triple, RHI::SamplesCount::Eight);
 
-    lastColorAttachment->SetClearValue(0, 0, 0, 0);
-    sumColorAttachment->SetClearValue(0, 0, 0, 0);
-    countFragmentsAttachment->SetClearValue(0, 0, 0, 0);
-    depthAttachment->SetClearValue(1.0, 0);
-    surfaceAttachment->SetClearValue(0, 0, 0, 1);
+  lastColorAttachment->SetClearValue(0, 0, 0, 0);
+  sumColorAttachment->SetClearValue(0, 0, 0, 0);
+  countFragmentsAttachment->SetClearValue(0, 0, 0, 0);
+  depthAttachment->SetClearValue(1.0, 0);
+  surfaceAttachment->SetClearValue(0, 0, 0, 1);
 
-    framebuffer->AddAttachment(0, lastColorAttachment);
-    framebuffer->AddAttachment(1, depthAttachment);
-    framebuffer->AddAttachment(2, sumColorAttachment);
-    framebuffer->AddAttachment(3, countFragmentsAttachment);
-    framebuffer->AddAttachment(4, surfaceAttachment);
-  }
+  RHI::IFramebuffer * framebuffer = ctx->CreateFramebuffer();
+  framebuffer->AddAttachment(0, lastColorAttachment.get());
+  framebuffer->AddAttachment(1, depthAttachment.get());
+  framebuffer->AddAttachment(2, sumColorAttachment.get());
+  framebuffer->AddAttachment(3, countFragmentsAttachment.get());
+  framebuffer->AddAttachment(4, surfaceAttachment.get());
 
   window.onResize = [&framebuffer](int width, int height)
   {
@@ -152,7 +151,7 @@ int main()
     auto viewProjUniform =
       opacityPipeline->DeclareUniform({RHI::ShaderSet::_0, RHI::ShaderBinding::_0},
                                       RHI::ShaderType::Vertex);
-    viewProjUniform->AssignBuffer(viewProjUniformBuffer, 0);
+    viewProjUniform->AssignBuffer(viewProjUniformBuffer.get(), 0);
     // set attributes
     SetupCubeInputAttributes(opacityPipeline);
   }
@@ -172,7 +171,7 @@ int main()
   //  accumPipeline->EnableDepthTest(false);
   //  // uniforms
   //  auto viewProjUniform = opacityPipeline->DeclareUniform({0, 1}, RHI::ShaderType::Vertex);
-  //  viewProjUniform->AssignBuffer(viewProjUniformBuffer, 0);
+  //  viewProjUniform->AssignBuffer(viewProjUniformBuffer.get(), 0);
   //  // set attributes
   //  SetupCubeInputAttributes(opacityPipeline);
   //}
@@ -202,8 +201,8 @@ int main()
     auto [width, height] = window.GetSize();
     opacityProcess->SetViewport(width, height);
     opacityProcess->SetScissor(0, 0, width, height);
-    opacityProcess->BindVertexBuffer(0, cubesTransformBuffer, 0);
-    opacityProcess->BindVertexBuffer(1, cubesColorsBuffer, 0);
+    opacityProcess->BindVertexBuffer(0, cubesTransformBuffer.get(), 0);
+    opacityProcess->BindVertexBuffer(1, cubesColorsBuffer.get(), 0);
     opacityProcess->DrawVertices(36, c_MaxCubesCount);
   }
 
@@ -239,5 +238,8 @@ int main()
       ctx->TransferPass();
     });
 
+  // Finish submitted GPU work before releasing resource owners.
+  ctx->ClearResources();
+  window.onResize = {};
   return 0;
 }

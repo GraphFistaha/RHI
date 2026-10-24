@@ -1,4 +1,4 @@
-#include <cmath>
+﻿#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -29,15 +29,15 @@ int main()
   gpuTraits.require_presentation = true;
   std::unique_ptr<RHI::IContext> ctx = RHI::CreateContext(gpuTraits, ConsoleLog);
 
-  RHI::FramebufferPtr framebuffer = ctx->CreateFramebuffer();
-  auto * surfaceAttachment =
+  auto surfaceAttachment =
     ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
-  auto * colorAttachment = ctx->CreateAttachment(surfaceAttachment->GetDescription().format,
-                                                 surfaceAttachment->GetDescription().extent,
-                                                 RHI::RenderBuffering::Triple,
-                                                 RHI::SamplesCount::Eight);
-  framebuffer->AddAttachment(0, colorAttachment);
-  framebuffer->AddAttachment(1, surfaceAttachment);
+  auto colorAttachment = ctx->CreateAttachment(surfaceAttachment->GetDescription().format,
+                                               surfaceAttachment->GetDescription().extent,
+                                               RHI::RenderBuffering::Triple,
+                                               RHI::SamplesCount::Eight);
+  RHI::FramebufferPtr framebuffer = ctx->CreateFramebuffer();
+  framebuffer->AddAttachment(0, colorAttachment.get());
+  framebuffer->AddAttachment(1, surfaceAttachment.get());
 
   window.onResize = [&framebuffer](int width, int height)
   {
@@ -59,12 +59,12 @@ int main()
                                         RHI::InputAttributeElementType::FLOAT);
   }
   // create vertex buffer
-  auto * vertexBuffer =
+  auto vertexBuffer =
     ctx->CreateBuffer(VerticesCount * 5 * sizeof(float), RHI::BufferGPUUsage::VertexBuffer, true);
   vertexBuffer->UploadSync(Vertices, VerticesCount * 5 * sizeof(float));
 
   // create index buffer
-  auto * indexBuffer =
+  auto indexBuffer =
     ctx->CreateBuffer(IndicesCount * sizeof(uint32_t), RHI::BufferGPUUsage::IndexBuffer, true);
   // fill buffer with Mapping into CPU memory
   if (auto scoped_map = indexBuffer->Map())
@@ -85,8 +85,8 @@ int main()
     renderPass->SetScissor(0, 0, static_cast<uint32_t>(width), static_cast<uint32_t>(height));
     renderPass->ClearFramebuffer();
     // draw triangle
-    renderPass->BindVertexBuffer(0, vertexBuffer, 0);
-    renderPass->BindIndexBuffer(indexBuffer, RHI::IndexType::UINT32);
+    renderPass->BindVertexBuffer(0, vertexBuffer.get(), 0);
+    renderPass->BindIndexBuffer(indexBuffer.get(), RHI::IndexType::UINT32);
     renderPass->DrawIndexedVertices(IndicesCount, 1);
   }
 
@@ -100,5 +100,8 @@ int main()
       t += 0.001f;
     });
 
+  // Finish submitted GPU work before releasing resource owners.
+  ctx->ClearResources();
+  window.onResize = {};
   return 0;
 }

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "test_utils_def.h"
 
 #include <cstdio>
@@ -12,14 +12,14 @@
 void ConsoleLog(RHI::LogMessageStatus status, const std::string & message);
 
 
-RHI::ITexture * UploadTexture(const char * path, RHI::IContext * ctx, bool with_alpha,
+RHI::TexturePtr UploadTexture(const char * path, RHI::IContext * ctx, bool with_alpha,
                               bool useMips = false);
 
-RHI::ITexture * UploadLayeredTexture(RHI::IContext * ctx,
+RHI::TexturePtr UploadLayeredTexture(RHI::IContext * ctx,
                                      const std::vector<std::filesystem::path> & paths,
                                      bool with_alpha, bool useMips = false);
 
-RHI::ITexture * BuildAtlasTexture(RHI::IContext * ctx, uint16_t atlasSize,
+RHI::TexturePtr BuildAtlasTexture(RHI::IContext * ctx, uint16_t atlasSize,
                                   const std::vector<std::filesystem::path> & paths, bool with_alpha,
                                   bool useMips = false);
 

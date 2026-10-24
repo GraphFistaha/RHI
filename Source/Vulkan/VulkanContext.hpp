@@ -1,9 +1,8 @@
-#pragma once
+﻿#pragma once
 #include <CommandsExecution/DoubleBufferedSubmitter.hpp>
 #include <Device.hpp>
 #include <GarbageCollector.hpp>
 #include <Memory/MemoryAllocator.hpp>
-#include <Private/ObjectsTable.hpp>
 #include <RHI.hpp>
 #include <TransferPass/Transferer.hpp>
 
@@ -19,21 +18,17 @@ struct Context final : public IContext
   RESTRICTED_COPY(Context);
 
 public: // IContext interface
-  virtual IAttachment * CreateSurfacedAttachment(const SurfaceConfig & surfaceTraits,
+  virtual AttachmentPtr CreateSurfacedAttachment(const SurfaceConfig & surfaceTraits,
                                                  RenderBuffering buffering) override;
   virtual PipelinePtr CreatePipeline() override;
   virtual RenderPassPtr CreateRenderPass(FramebufferPtr framebuffer,
                                          PipelinePtr initialPipeline) override;
   virtual FramebufferPtr CreateFramebuffer() override;
-  virtual IBufferGPU * CreateBuffer(size_t size, BufferGPUUsage usage,
-                                    bool allowHostAccess) override;
-  virtual void DeleteBuffer(IBufferGPU * buffer) override;
-  virtual ITexture * CreateTexture(const TextureDescription & args) override;
-  virtual void DeleteTexture(ITexture * texture) override;
-  virtual IAttachment * CreateAttachment(RHI::ImageFormat format, const RHI::TextureExtent & extent,
+  virtual BufferPtr CreateBuffer(size_t size, BufferGPUUsage usage, bool allowHostAccess) override;
+  virtual TexturePtr CreateTexture(const TextureDescription & args) override;
+  virtual AttachmentPtr CreateAttachment(RHI::ImageFormat format, const RHI::TextureExtent & extent,
                                          RenderBuffering buffering,
                                          RHI::SamplesCount samplesCount) override;
-  virtual void DeleteAttachment(IAttachment * attachment) override;
 
   // --------------- Passes -------------------
   virtual void ClearResources() override; ///< GarbageCollector call
@@ -77,11 +72,7 @@ private:
   Transferer m_transferTransferer;
   Transferer m_computeTransferer;
 
-  RHI::utils::ObjectsTable<IFramebuffer> m_framebuffers;
-  RHI::utils::ObjectsTable<IBufferGPU> m_buffers;
-  RHI::utils::ObjectsTable<IAttachment> m_attachments;
-  RHI::utils::ObjectsTable<ITexture> m_textures;
-  ITexture * m_nullTexture;
+  TexturePtr m_nullTexture;
 };
 
 } // namespace RHI::vulkan

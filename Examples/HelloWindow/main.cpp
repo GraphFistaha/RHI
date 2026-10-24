@@ -1,4 +1,4 @@
-#include <cassert>
+﻿#include <cassert>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -19,10 +19,10 @@ int main()
   std::unique_ptr<RHI::IContext> ctx = RHI::CreateContext(gpuTraits, ConsoleLog);
   assert(ctx);
 
-  RHI::IFramebuffer * framebuffer = ctx->CreateFramebuffer();
-  RHI::IAttachment * colorAttachment =
+  RHI::AttachmentPtr colorAttachment =
     ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Double);
-  framebuffer->AddAttachment(0, colorAttachment);
+  RHI::IFramebuffer * framebuffer = ctx->CreateFramebuffer();
+  framebuffer->AddAttachment(0, colorAttachment.get());
 
   window.onResize = [&framebuffer](int width, int height)
   {
@@ -38,5 +38,8 @@ int main()
       t += 0.001f;
     });
 
+  // Finish submitted GPU work before releasing resource owners.
+  ctx->ClearResources();
+  window.onResize = {};
   return 0;
 }

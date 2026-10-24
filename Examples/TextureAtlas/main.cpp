@@ -23,16 +23,16 @@ int main()
   gpuTraits.require_presentation = true;
   std::unique_ptr<RHI::IContext> ctx = RHI::CreateContext(gpuTraits, ConsoleLog);
 
-  RHI::ITexture * texture = BuildAtlasTexture(ctx.get(), 2048,
+  RHI::TexturePtr texture = BuildAtlasTexture(ctx.get(), 2048,
                                               {"texture.png", "jackal.jpg", "shrek1.jpg",
                                                "shrek2.jpg", "mike_wazowski.jpg", "pepe.jpg"},
                                               true, true);
 
 
-  auto framebuffer = ctx->CreateFramebuffer();
-  auto * colorAttachment =
+  auto colorAttachment =
     ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
-  framebuffer->AddAttachment(0, colorAttachment);
+  auto framebuffer = ctx->CreateFramebuffer();
+  framebuffer->AddAttachment(0, colorAttachment.get());
 
   window.onResize = [framebuffer](int width, int height)
   {
@@ -52,7 +52,7 @@ int main()
     auto * sampler = trianglePipeline->DeclareSampler({RHI::ShaderSet::_0, RHI::ShaderBinding::_0},
                                                       RHI::ShaderType::Fragment);
     sampler->SetFilter(RHI::TextureFilteration::Linear, RHI::TextureFilteration::Linear);
-    sampler->AssignImage(texture);
+    sampler->AssignImage(texture.get());
   }
   auto renderPass = ctx->CreateRenderPass(framebuffer, trianglePipeline);
   renderPass->ClearFramebuffer();
@@ -74,5 +74,8 @@ int main()
       ctx->RenderPass(renderPass);
     });
 
+  // Finish submitted GPU work before releasing resource owners.
+  ctx->ClearResources();
+  window.onResize = {};
   return 0;
 }

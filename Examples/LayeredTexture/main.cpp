@@ -25,16 +25,16 @@ int main()
   gpuTraits.require_presentation = true;
   std::unique_ptr<RHI::IContext> ctx = RHI::CreateContext(gpuTraits, ConsoleLog);
 
-  RHI::ITexture * textureArray =
+  RHI::TexturePtr textureArray =
     UploadLayeredTexture(ctx.get(),
                          {"Grunge_201M.jpg", "Soil_120M.jpg", "Soil_124M.jpg", "Wood_145M.jpg",
                           "Wood_285M.jpg"},
                          false /*with_alpha*/, true /*useMips*/);
 
-  RHI::FramebufferPtr framebuffer = ctx->CreateFramebuffer();
-  auto * colorAttachment =
+  auto colorAttachment =
     ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
-  framebuffer->AddAttachment(0, colorAttachment);
+  RHI::FramebufferPtr framebuffer = ctx->CreateFramebuffer();
+  framebuffer->AddAttachment(0, colorAttachment.get());
 
   // create pipeline for triangle. Here we can configure gpu pipeline for rendering
   auto trianglePipeline = ctx->CreatePipeline();
@@ -48,7 +48,7 @@ int main()
   RHI::ISamplerUniformDescriptor * sampler =
     trianglePipeline->DeclareSampler({RHI::ShaderSet::_0, RHI::ShaderBinding::_0},
                                      RHI::ShaderType::Fragment);
-  sampler->AssignImage(textureArray);
+  sampler->AssignImage(textureArray.get());
 
   auto renderPass = ctx->CreateRenderPass(framebuffer, trianglePipeline);
   {
@@ -91,5 +91,7 @@ int main()
       }
     });
 
+  // Finish submitted GPU work before releasing resource owners.
+  ctx->ClearResources();
   return 0;
 }

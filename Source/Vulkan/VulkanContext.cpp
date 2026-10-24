@@ -38,7 +38,7 @@ Context::Context(const GpuTraits & gpuTraits, LoggingFunc logFunc)
     args.mipLevels = 1;
     args.type = RHI::ImageType::Image2D;
   }
-  auto * texture = CreateTexture(args);
+  auto texture = CreateTexture(args);
   int freeColor = 0xFF;
   RHI::UploadImageArgs uploadArgs{};
   {
@@ -54,11 +54,11 @@ Context::Context(const GpuTraits & gpuTraits, LoggingFunc logFunc)
 }
 
 
-IAttachment * Context::CreateSurfacedAttachment(const SurfaceConfig & surfaceTraits,
+AttachmentPtr Context::CreateSurfacedAttachment(const SurfaceConfig & surfaceTraits,
                                                 RenderBuffering buffering)
 {
   Surface surface(m_device, surfaceTraits);
-  return m_attachments.Emplace<SurfacedAttachment>(*this, std::move(surface), buffering);
+  return std::make_shared<SurfacedAttachment>(*this, std::move(surface), buffering);
 }
 
 PipelinePtr Context::CreatePipeline()
@@ -76,27 +76,17 @@ FramebufferPtr Context::CreateFramebuffer()
   return std::make_shared<Framebuffer>(*this);
 }
 
-IBufferGPU * Context::CreateBuffer(size_t size, BufferGPUUsage usage, bool allowHostAccess)
+BufferPtr Context::CreateBuffer(size_t size, BufferGPUUsage usage, bool allowHostAccess)
 {
-  return m_buffers.Emplace<BufferGPU>(*this, size, usage, allowHostAccess);
+  return std::make_shared<BufferGPU>(*this, size, usage, allowHostAccess);
 }
 
-void Context::DeleteBuffer(IBufferGPU * buffer)
+TexturePtr Context::CreateTexture(const TextureDescription & args)
 {
-  m_buffers.Destroy(buffer);
+  return std::make_shared<Texture>(*this, args);
 }
 
-ITexture * Context::CreateTexture(const TextureDescription & args)
-{
-  return m_textures.Emplace<Texture>(*this, args);
-}
-
-void Context::DeleteTexture(ITexture * texture)
-{
-  m_textures.Destroy(texture);
-}
-
-IAttachment * Context::CreateAttachment(RHI::ImageFormat format, const RHI::TextureExtent & extent,
+AttachmentPtr Context::CreateAttachment(RHI::ImageFormat format, const RHI::TextureExtent & extent,
                                         RenderBuffering buffering, RHI::SamplesCount samplesCount)
 {
   RHI::TextureDescription args{};
@@ -106,12 +96,7 @@ IAttachment * Context::CreateAttachment(RHI::ImageFormat format, const RHI::Text
     args.mipLevels = 1;
     args.type = RHI::ImageType::Image2D;
   }
-  return m_attachments.Emplace<GenericAttachment>(*this, args, buffering, samplesCount);
-}
-
-void Context::DeleteAttachment(IAttachment * attachment)
-{
-  m_attachments.Destroy(attachment);
+  return std::make_shared<GenericAttachment>(*this, args, buffering, samplesCount);
 }
 
 void Context::ClearResources()
@@ -237,7 +222,7 @@ const details::VkObjectsGarbageCollector & Context::GetGarbageCollector() const 
 
 RHI::ITexture * Context::GetNullTexture() const noexcept
 {
-  return m_nullTexture;
+  return m_nullTexture.get();
 }
 
 } // namespace RHI::vulkan

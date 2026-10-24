@@ -13,7 +13,7 @@ int main()
   gpuTraits.require_presentation = true;
   std::unique_ptr<RHI::IContext> ctx = RHI::CreateContext(gpuTraits, ConsoleLog);
 
-  auto * texture = UploadTexture("mike_wazowski.jpg", ctx.get(), false);
+  auto texture = UploadTexture("mike_wazowski.jpg", ctx.get(), false);
   auto extent = texture->GetDescription().extent;
   std::vector<uint8_t> pixelData;
   pixelData.resize(extent[0] * extent[1] * 3);
@@ -28,5 +28,7 @@ int main()
   task->Wait();
   stbi_write_bmp("downloaded_image.bmp", args.copyRegion.extent[0], args.copyRegion.extent[1], 3,
                  pixelData.data());
+  // Finish submitted GPU work before releasing resource owners.
+  ctx->ClearResources();
   return 0;
 }

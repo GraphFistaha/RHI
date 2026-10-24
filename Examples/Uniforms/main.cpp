@@ -1,4 +1,4 @@
-#include <cmath>
+﻿#include <cmath>
 #include <cstdio>
 #include <cstring>
 
@@ -33,10 +33,10 @@ int main()
   auto transformBuf =
     ctx->CreateBuffer(2 * sizeof(float), RHI::BufferGPUUsage::UniformBuffer, true);
 
-  auto framebuffer = ctx->CreateFramebuffer();
-  auto * colorAttachment =
+  auto colorAttachment =
     ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
-  framebuffer->AddAttachment(0, colorAttachment);
+  auto framebuffer = ctx->CreateFramebuffer();
+  framebuffer->AddAttachment(0, colorAttachment.get());
 
   auto trianglePipeline = ctx->CreatePipeline();
   trianglePipeline->BindAttachment(0, RHI::ShaderAttachmentSlot::Color);
@@ -52,12 +52,12 @@ int main()
   auto && u_t =
     trianglePipeline->DeclareUniform({RHI::ShaderSet::_0, RHI::ShaderBinding::_0},
                                      RHI::ShaderType::Fragment | RHI::ShaderType::Vertex);
-  u_t->AssignBuffer(tBuf); // bind buffer to uniform variable
+  u_t->AssignBuffer(tBuf.get()); // bind buffer to uniform variable
 
   auto && u_transform =
     trianglePipeline->DeclareUniform({RHI::ShaderSet::_0, RHI::ShaderBinding::_1},
                                      RHI::ShaderType::Vertex);
-  u_transform->AssignBuffer(transformBuf); // bind buffer to uniform variable
+  u_transform->AssignBuffer(transformBuf.get()); // bind buffer to uniform variable
 
   // create vertex buffer
   auto && vertexBuffer =
@@ -83,8 +83,8 @@ int main()
     // set scissor
     renderPass->SetScissor(0, 0, static_cast<uint32_t>(width), static_cast<uint32_t>(height));
     // draw triangle
-    renderPass->BindVertexBuffer(0, vertexBuffer, 0);
-    renderPass->BindIndexBuffer(indexBuffer, RHI::IndexType::UINT32);
+    renderPass->BindVertexBuffer(0, vertexBuffer.get(), 0);
+    renderPass->BindIndexBuffer(indexBuffer.get(), RHI::IndexType::UINT32);
     renderPass->DrawIndexedVertices(IndicesCount, 1);
   }
 
@@ -107,5 +107,8 @@ int main()
       ctx->RenderPass(renderPass, prerenderTasks);
     });
 
+  // Finish submitted GPU work before releasing resource owners.
+  ctx->ClearResources();
+  window.onResize = {};
   return 0;
 }

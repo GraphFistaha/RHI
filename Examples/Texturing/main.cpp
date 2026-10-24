@@ -24,7 +24,7 @@ int main()
   gpuTraits.require_presentation = true;
   std::unique_ptr<RHI::IContext> ctx = RHI::CreateContext(gpuTraits, ConsoleLog);
 
-  std::vector<RHI::ITexture *> textures;
+  std::vector<RHI::TexturePtr> textures;
   textures.emplace_back(UploadTexture("texture.png", ctx.get(), true));
   textures.emplace_back(UploadTexture("jackal.jpg", ctx.get(), false));
   textures.emplace_back(UploadTexture("shrek1.jpg", ctx.get(), false));
@@ -33,10 +33,10 @@ int main()
   textures.emplace_back(UploadTexture("pepe.jpg", ctx.get(), false));
   auto image_it = textures.begin();
 
-  RHI::FramebufferPtr framebuffer = ctx->CreateFramebuffer();
-  auto * colorAttachment =
+  auto colorAttachment =
     ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
-  framebuffer->AddAttachment(0, colorAttachment);
+  RHI::FramebufferPtr framebuffer = ctx->CreateFramebuffer();
+  framebuffer->AddAttachment(0, colorAttachment.get());
 
   window.onResize = [framebuffer](int width, int height)
   {
@@ -59,7 +59,7 @@ int main()
       trianglePipeline->DeclareSampler({RHI::ShaderSet::_0, static_cast<RHI::ShaderBinding>(i)},
                                        RHI::ShaderType::Fragment);
     texture->SetFilter(RHI::TextureFilteration::Linear, RHI::TextureFilteration::Linear);
-    texture->AssignImage(*it);
+    texture->AssignImage(it->get());
     samplers.push_back(texture);
     it = std::next(it);
     if (it == textures.end())
@@ -111,7 +111,7 @@ int main()
         auto it = image_it;
         for (auto && sampler : samplers)
         {
-          sampler->AssignImage(*it);
+          sampler->AssignImage(it->get());
           it = std::next(it);
           if (it == textures.end())
             it = textures.begin();
@@ -119,5 +119,8 @@ int main()
       }
     });
 
+  // Finish submitted GPU work before releasing resource owners.
+  ctx->ClearResources();
+  window.onResize = {};
   return 0;
 }

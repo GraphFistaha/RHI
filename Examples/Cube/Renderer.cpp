@@ -33,7 +33,7 @@ CubesRenderer::CubesRenderer(RHI::IContext & ctx)
 
     auto * uniform = pipeline->DeclareUniform({RHI::ShaderSet::_0, RHI::ShaderBinding::_0},
                                               RHI::ShaderType::Vertex);
-    uniform->AssignBuffer(m_uniformBuffer);
+    uniform->AssignBuffer(m_uniformBuffer.get());
     pipeline->DeclareSamplersArray({RHI::ShaderSet::_0, RHI::ShaderBinding::_1},
                                    RHI::ShaderType::Fragment,
                                    static_cast<uint32_t>(m_textures.size()), m_textures.data());
@@ -45,8 +45,6 @@ CubesRenderer::CubesRenderer(RHI::IContext & ctx)
 
 CubesRenderer::~CubesRenderer()
 {
-  m_context.DeleteBuffer(m_uniformBuffer);
-  m_context.DeleteBuffer(m_cubesBuffer);
   DestroyHandles();
 }
 
@@ -105,7 +103,7 @@ void CubesRenderer::InvalidateScene()
     process->SetViewport(static_cast<float>(width), static_cast<float>(height));
     process->SetScissor(0, 0, static_cast<uint32_t>(width), static_cast<uint32_t>(height));
 
-    process->BindVertexBuffer(0, m_cubesBuffer);
+    process->BindVertexBuffer(0, m_cubesBuffer.get());
     process->DrawVertices(static_cast<uint32_t>(m_cubesCount), 1);
   }
   m_renderPass.store(std::move(process));

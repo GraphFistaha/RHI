@@ -51,8 +51,8 @@ private:
   RHI::IContext & m_context;
   RHI::FramebufferPtr m_drawSurface; ///< surface where to draw
 
-  RHI::IBufferGPU * m_uniformBuffer = nullptr; ///< buffer for uniform
-  RHI::IBufferGPU * m_cubesBuffer = nullptr;
+  RHI::BufferPtr m_uniformBuffer = nullptr; ///< buffer for uniform
+  RHI::BufferPtr m_cubesBuffer = nullptr;
   RHI::PipelinePtr m_pipeline; ///< pipeline for rendering cubes
   std::atomic<RHI::RenderPassPtr> m_renderPass; ///< recorded cube draw commands
   std::array<RHI::ISamplerUniformDescriptor *, g_MaxTexturesCount> m_textures;

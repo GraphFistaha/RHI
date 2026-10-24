@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "RHI_def.h"
 
 #include <array>
@@ -202,6 +202,13 @@ struct IBufferGPU;
 struct ITexture;
 struct IAttachment;
 
+/// @brief Shared ownership of a GPU buffer.
+using BufferPtr = std::shared_ptr<IBufferGPU>;
+/// @brief Shared ownership of a texture.
+using TexturePtr = std::shared_ptr<ITexture>;
+/// @brief Shared ownership of a framebuffer attachment.
+using AttachmentPtr = std::shared_ptr<IAttachment>;
+
 //TODO: Remove this interface
 struct IInvalidable
 {
@@ -377,17 +384,19 @@ struct IContext
   virtual RenderPassPtr CreateRenderPass(FramebufferPtr framebuffer,
                                          PipelinePtr initialPipeline) = 0;
   virtual FramebufferPtr CreateFramebuffer() = 0;
-  virtual IBufferGPU * CreateBuffer(size_t size, BufferGPUUsage usage, bool allowHostAccess) = 0;
-  virtual void DeleteBuffer(IBufferGPU * buffer) = 0;
-  virtual ITexture * CreateTexture(const TextureDescription & args) = 0;
-  virtual void DeleteTexture(ITexture * texture) = 0;
+  /// @brief Creates a shared resource; the context must outlive all owners.
+  /// Keep resources alive while borrowed by bindings, mappings, or unfinished GPU work.
+  virtual BufferPtr CreateBuffer(size_t size, BufferGPUUsage usage, bool allowHostAccess) = 0;
+  /// @brief Creates a shared texture with the same lifetime requirements as CreateBuffer.
+  virtual TexturePtr CreateTexture(const TextureDescription & args) = 0;
 
-  virtual IAttachment * CreateSurfacedAttachment(const SurfaceConfig & surfaceTraits,
+  /// @brief Creates a shared surface attachment with the same lifetime requirements as CreateBuffer.
+  virtual AttachmentPtr CreateSurfacedAttachment(const SurfaceConfig & surfaceTraits,
                                                  RenderBuffering buffering) = 0;
-  virtual IAttachment * CreateAttachment(RHI::ImageFormat format, const RHI::TextureExtent & extent,
+  /// @brief Creates a shared attachment with the same lifetime requirements as CreateBuffer.
+  virtual AttachmentPtr CreateAttachment(RHI::ImageFormat format, const RHI::TextureExtent & extent,
                                          RenderBuffering buffering,
                                          RHI::SamplesCount samplesCount) = 0;
-  virtual void DeleteAttachment(IAttachment * attachment) = 0;
 };
 
 /// @brief Factory-function to create context

@@ -26,7 +26,7 @@ int main()
   gpuTraits.require_presentation = true;
   std::unique_ptr<RHI::IContext> ctx = RHI::CreateContext(gpuTraits, ConsoleLog);
 
-  std::vector<RHI::ITexture *> textures;
+  std::vector<RHI::TexturePtr> textures;
   textures.emplace_back(UploadTexture("BT_texture.png", ctx.get(), true));
   textures.emplace_back(UploadTexture("BT_jackal.jpg", ctx.get(), false));
   textures.emplace_back(UploadTexture("BT_shrek1.jpg", ctx.get(), false));
@@ -35,10 +35,10 @@ int main()
   textures.emplace_back(UploadTexture("BT_pepe.jpg", ctx.get(), false));
   auto image_it = textures.begin();
 
-  RHI::FramebufferPtr framebuffer = ctx->CreateFramebuffer();
-  auto * colorAttachment =
+  auto colorAttachment =
     ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
-  framebuffer->AddAttachment(0, colorAttachment);
+  RHI::FramebufferPtr framebuffer = ctx->CreateFramebuffer();
+  framebuffer->AddAttachment(0, colorAttachment.get());
 
   // create pipeline for triangle. Here we can configure gpu pipeline for rendering
   auto trianglePipeline = ctx->CreatePipeline();
@@ -58,7 +58,7 @@ int main()
     auto it = image_it;
     for (auto && sampler : samplers)
     {
-      sampler->AssignImage(*it);
+      sampler->AssignImage(it->get());
       it = std::next(it);
       if (it == textures.end())
         it = textures.begin();
@@ -109,7 +109,7 @@ int main()
         auto it = image_it;
         for (auto && sampler : samplers)
         {
-          sampler->AssignImage(*it);
+          sampler->AssignImage(it->get());
           it = std::next(it);
           if (it == textures.end())
             it = textures.begin();
@@ -117,5 +117,7 @@ int main()
       }
     });
 
+  // Finish submitted GPU work before releasing resource owners.
+  ctx->ClearResources();
   return 0;
 }

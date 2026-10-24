@@ -17,14 +17,14 @@ int main()
   gpuTraits.require_presentation = true;
   std::unique_ptr<RHI::IContext> ctx = RHI::CreateContext(gpuTraits, ConsoleLog);
 
+  auto surface1 =
+    ctx->CreateSurfacedAttachment(window1.GetDrawSurface(), RHI::RenderBuffering::Triple);
+  auto surface2 =
+    ctx->CreateSurfacedAttachment(window2.GetDrawSurface(), RHI::RenderBuffering::Triple);
   auto framebuffer1 = ctx->CreateFramebuffer();
   auto framebuffer2 = ctx->CreateFramebuffer();
-  auto * surface1 =
-    ctx->CreateSurfacedAttachment(window1.GetDrawSurface(), RHI::RenderBuffering::Triple);
-  auto * surface2 =
-    ctx->CreateSurfacedAttachment(window2.GetDrawSurface(), RHI::RenderBuffering::Triple);
-  framebuffer1->AddAttachment(0, surface1);
-  framebuffer2->AddAttachment(0, surface2);
+  framebuffer1->AddAttachment(0, surface1.get());
+  framebuffer2->AddAttachment(0, surface2.get());
 
   auto pipeline1 = ctx->CreatePipeline();
   RHI::RenderPassPtr renderPass1;
@@ -78,5 +78,7 @@ int main()
       t += 0.0001;
     });
 
+  // Finish submitted GPU work before releasing resource owners.
+  ctx->ClearResources();
   return 0;
 }
