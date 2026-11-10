@@ -198,17 +198,6 @@ enum class IndexType : uint8_t
 
 //----------------- Images ---------------------
 
-struct IBufferGPU;
-struct ITexture;
-struct IAttachment;
-
-/// @brief Shared ownership of a GPU buffer.
-using BufferPtr = std::shared_ptr<IBufferGPU>;
-/// @brief Shared ownership of a texture.
-using TexturePtr = std::shared_ptr<ITexture>;
-/// @brief Shared ownership of a framebuffer attachment.
-using AttachmentPtr = std::shared_ptr<IAttachment>;
-
 //TODO: Remove this interface
 struct IInvalidable
 {
@@ -277,7 +266,7 @@ struct IFramebuffer
   /// @param attachment - attachent's pointer
   /// @param beforeRenderPassOp - what is gonna happend with attachment's content before render pass
   /// @param afterRenderPassOp - what is gonna happend with attachment's content after render pass
-  virtual void AddAttachment(uint32_t binding, IAttachment * attachment) = 0;
+  virtual void AddAttachment(uint32_t binding, AttachmentPtr attachment) = 0;
   virtual void Resize(uint32_t width, uint32_t height) = 0;
   virtual RHI::TexelIndex GetExtent() const = 0;
 };
@@ -313,9 +302,9 @@ struct IRenderPass
   /// @brief Set scissor command
   virtual void SetScissor(int32_t x, int32_t y, uint32_t width, uint32_t height) = 0;
   /// @brief binds buffer as input attribute data
-  virtual void BindVertexBuffer(uint32_t binding, IBufferGPU * buffer, uint32_t offset = 0) = 0;
+  virtual void BindVertexBuffer(uint32_t binding, BufferPtr buffer, uint32_t offset = 0) = 0;
   /// @brief binds buffer as index buffer
-  virtual void BindIndexBuffer(IBufferGPU * buffer, IndexType type, uint32_t offset = 0) = 0;
+  virtual void BindIndexBuffer(BufferPtr buffer, IndexType type, uint32_t offset = 0) = 0;
   virtual void PushConstant(const void * data, size_t size) = 0;
 };
 using RenderPassPtr = std::shared_ptr<IRenderPass>;
@@ -355,7 +344,7 @@ struct ITexture
   virtual TextureDescription GetDescription() const noexcept = 0;
   virtual size_t Size() const = 0;
   //virtual void SetSwizzle() = 0;
-  virtual void BlitTo(ITexture * texture) = 0;
+  virtual void BlitTo(TexturePtr texture) = 0;
 };
 
 /// swapchained image sequence to attach it to framebuffer
@@ -365,7 +354,7 @@ struct IAttachment
   virtual std::shared_ptr<IAwaitable> DownloadImage(const DownloadImageArgs & args) = 0;
   virtual TextureDescription GetDescription() const noexcept = 0;
   virtual size_t Size() const = 0;
-  virtual void BlitTo(ITexture * texture) = 0;
+  virtual void BlitTo(TexturePtr texture) = 0;
   virtual void SetClearValue(float r, float g, float b, float a) = 0;
   virtual void SetClearValue(float depth, uint32_t stencil) = 0;
 };
@@ -385,7 +374,7 @@ struct IContext
                                          PipelinePtr initialPipeline) = 0;
   virtual FramebufferPtr CreateFramebuffer() = 0;
   /// @brief Creates a shared resource; the context must outlive all owners.
-  /// Keep resources alive while borrowed by bindings, mappings, or unfinished GPU work.
+  /// Bindings retain shared ownership. Keep resources alive while mapped or used by other unfinished GPU work.
   virtual BufferPtr CreateBuffer(size_t size, BufferGPUUsage usage, bool allowHostAccess) = 0;
   /// @brief Creates a shared texture with the same lifetime requirements as CreateBuffer.
   virtual TexturePtr CreateTexture(const TextureDescription & args) = 0;

@@ -1,4 +1,4 @@
-#include "SamplerUniform.hpp"
+﻿#include "SamplerUniform.hpp"
 
 #include <Memory/Synchronizer.hpp>
 #include <Pipeline/DescriptorBufferLayout.hpp>
@@ -79,7 +79,7 @@ void SamplerUniform::SetInvalid()
   m_invalidSampler = true;
 }
 
-void SamplerUniform::AssignImage(ITexture * image)
+void SamplerUniform::AssignImage(TexturePtr image)
 {
   m_boundTexture = image ? FastDynamicCast<IInternalTexture>(image)
                          : FastDynamicCast<IInternalTexture>(GetContext().GetNullTexture());
@@ -122,4 +122,5 @@ void SamplerUniform::SetFilter(RHI::TextureFilteration minFilter,
   m_builder.SetFilter(minFilter, magFilter);
   m_invalidSampler = true;
 }
+
 } // namespace RHI::vulkan

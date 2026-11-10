@@ -35,7 +35,7 @@ public: // Client API
   size_t AddCubeToScene(const CubeDescription & description);
   void DeleteCubeFromScene(size_t cubeId);
   void SetCameraTransform(const glm::mat4 & vp);
-  void BindTexture(uint32_t idx, RHI::ITexture * texture);
+  void BindTexture(uint32_t idx, RHI::TexturePtr texture);
   void InvalidateScene();
   size_t GetCubesCount() const noexcept { return m_cubesCount; }
 

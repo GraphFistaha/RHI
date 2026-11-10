@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <Memory/BufferInterface.hpp>
 #include <Pipeline/BaseDescriptor.hpp>
@@ -23,7 +23,7 @@ public:
 
 
 public: // IBufferUniformDescriptor interface
-  virtual void AssignBuffer(IBufferGPU * buffer, size_t offset = 0) override;
+  virtual void AssignBuffer(BufferPtr buffer, size_t offset = 0) override;
   virtual bool IsBufferAssigned() const noexcept override;
 
 public: // IUniformDescriptor interface
@@ -48,7 +48,7 @@ public: // public internal API
 
 private:
   mutable std::atomic_bool m_shouldUpdate = false;
-  IInternalBuffer * m_buffer = nullptr;
+  InternalBufferPtr m_buffer;
   size_t m_offset = 0;
 };
 

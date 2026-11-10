@@ -23,8 +23,8 @@ int main()
     ctx->CreateSurfacedAttachment(window2.GetDrawSurface(), RHI::RenderBuffering::Triple);
   auto framebuffer1 = ctx->CreateFramebuffer();
   auto framebuffer2 = ctx->CreateFramebuffer();
-  framebuffer1->AddAttachment(0, surface1.get());
-  framebuffer2->AddAttachment(0, surface2.get());
+  framebuffer1->AddAttachment(0, surface1);
+  framebuffer2->AddAttachment(0, surface2);
 
   auto pipeline1 = ctx->CreatePipeline();
   RHI::RenderPassPtr renderPass1;

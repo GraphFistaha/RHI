@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <Memory/MemoryBlock.hpp>
 #include <Private/OwnedBy.hpp>
 #include <Memory/Synchronizer.hpp>
@@ -30,7 +30,7 @@ public: // ITexture interface
   virtual TextureDescription GetDescription() const noexcept override;
   virtual size_t Size() const override;
   //virtual void SetSwizzle() = 0;
-  virtual void BlitTo(ITexture * texture) override;
+  virtual void BlitTo(TexturePtr texture) override;
 
 public: // IInternalTexture interface
   virtual VkImageView GetImageView() const noexcept override;

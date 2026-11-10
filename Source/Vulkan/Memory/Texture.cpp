@@ -1,5 +1,6 @@
-#include "Texture.hpp"
+﻿#include "Texture.hpp"
 
+#include <Private/FastDynamicCast.hpp>
 #include <ImageUtils/ImageUtils.hpp>
 #include <Utils/CastHelper.hpp>
 #include <VulkanContext.hpp>
@@ -52,12 +53,12 @@ size_t Texture::Size() const
   return m_memBlock.Size();
 }
 
-void Texture::BlitTo(ITexture * texture)
+void Texture::BlitTo(TexturePtr texture)
 {
-  if (auto * ptr = dynamic_cast<IInternalTexture *>(texture))
+  if (auto ptr = FastDynamicCast<IInternalTexture>(texture))
     GetContext()
       .GetTransferer(QueueType::Graphics)
-      .BlitImageToImage(*ptr, *this, RHI::TextureRegion{});
+      .BlitImageToImage(std::move(ptr), *this, RHI::TextureRegion{});
 }
 
 VkImageView Texture::GetImageView() const noexcept

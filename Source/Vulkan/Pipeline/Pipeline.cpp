@@ -1,4 +1,4 @@
-#include "Pipeline.hpp"
+﻿#include "Pipeline.hpp"
 
 #include <Pipeline/BufferUniform.hpp>
 #include <Pipeline/DescriptorBufferLayout.hpp>
@@ -239,5 +239,6 @@ PipelineBindPoint Pipeline::GetBindPoint() const noexcept
 {
   return m_bindPoint;
 }
+
 
 } // namespace RHI::vulkan

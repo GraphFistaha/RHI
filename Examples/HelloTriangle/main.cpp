@@ -36,8 +36,8 @@ int main()
                                                RHI::RenderBuffering::Triple,
                                                RHI::SamplesCount::Eight);
   RHI::FramebufferPtr framebuffer = ctx->CreateFramebuffer();
-  framebuffer->AddAttachment(0, colorAttachment.get());
-  framebuffer->AddAttachment(1, surfaceAttachment.get());
+  framebuffer->AddAttachment(0, colorAttachment);
+  framebuffer->AddAttachment(1, surfaceAttachment);
 
   window.onResize = [&framebuffer](int width, int height)
   {
@@ -85,8 +85,8 @@ int main()
     renderPass->SetScissor(0, 0, static_cast<uint32_t>(width), static_cast<uint32_t>(height));
     renderPass->ClearFramebuffer();
     // draw triangle
-    renderPass->BindVertexBuffer(0, vertexBuffer.get(), 0);
-    renderPass->BindIndexBuffer(indexBuffer.get(), RHI::IndexType::UINT32);
+    renderPass->BindVertexBuffer(0, vertexBuffer, 0);
+    renderPass->BindIndexBuffer(indexBuffer, RHI::IndexType::UINT32);
     renderPass->DrawIndexedVertices(IndicesCount, 1);
   }
 

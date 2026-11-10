@@ -54,6 +54,11 @@ Context::Context(const GpuTraits & gpuTraits, LoggingFunc logFunc)
 }
 
 
+Context::~Context()
+{
+  WaitForIdle();
+}
+
 AttachmentPtr Context::CreateSurfacedAttachment(const SurfaceConfig & surfaceTraits,
                                                 RenderBuffering buffering)
 {
@@ -220,9 +225,9 @@ const details::VkObjectsGarbageCollector & Context::GetGarbageCollector() const 
   return m_gc;
 }
 
-RHI::ITexture * Context::GetNullTexture() const noexcept
+TexturePtr Context::GetNullTexture() const noexcept
 {
-  return m_nullTexture.get();
+  return m_nullTexture;
 }
 
 } // namespace RHI::vulkan

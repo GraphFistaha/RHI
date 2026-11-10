@@ -33,7 +33,7 @@ CubesRenderer::CubesRenderer(RHI::IContext & ctx)
 
     auto * uniform = pipeline->DeclareUniform({RHI::ShaderSet::_0, RHI::ShaderBinding::_0},
                                               RHI::ShaderType::Vertex);
-    uniform->AssignBuffer(m_uniformBuffer.get());
+    uniform->AssignBuffer(m_uniformBuffer);
     pipeline->DeclareSamplersArray({RHI::ShaderSet::_0, RHI::ShaderBinding::_1},
                                    RHI::ShaderType::Fragment,
                                    static_cast<uint32_t>(m_textures.size()), m_textures.data());
@@ -76,7 +76,7 @@ void CubesRenderer::SetCameraTransform(const glm::mat4 & vp)
   m_uniformBuffer->UploadAsync(&vp, sizeof(glm::mat4), offsetof(UniformBlock, vp));
 }
 
-void CubesRenderer::BindTexture(uint32_t idx, RHI::ITexture * texture)
+void CubesRenderer::BindTexture(uint32_t idx, RHI::TexturePtr texture)
 {
   if (m_textures[idx])
     m_textures[idx]->AssignImage(texture);
@@ -103,7 +103,7 @@ void CubesRenderer::InvalidateScene()
     process->SetViewport(static_cast<float>(width), static_cast<float>(height));
     process->SetScissor(0, 0, static_cast<uint32_t>(width), static_cast<uint32_t>(height));
 
-    process->BindVertexBuffer(0, m_cubesBuffer.get());
+    process->BindVertexBuffer(0, m_cubesBuffer);
     process->DrawVertices(static_cast<uint32_t>(m_cubesCount), 1);
   }
   m_renderPass.store(std::move(process));

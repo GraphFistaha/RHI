@@ -91,11 +91,11 @@ int main()
   surfaceAttachment->SetClearValue(0, 0, 0, 1);
 
   RHI::IFramebuffer * framebuffer = ctx->CreateFramebuffer();
-  framebuffer->AddAttachment(0, lastColorAttachment.get());
-  framebuffer->AddAttachment(1, depthAttachment.get());
-  framebuffer->AddAttachment(2, sumColorAttachment.get());
-  framebuffer->AddAttachment(3, countFragmentsAttachment.get());
-  framebuffer->AddAttachment(4, surfaceAttachment.get());
+  framebuffer->AddAttachment(0, lastColorAttachment);
+  framebuffer->AddAttachment(1, depthAttachment);
+  framebuffer->AddAttachment(2, sumColorAttachment);
+  framebuffer->AddAttachment(3, countFragmentsAttachment);
+  framebuffer->AddAttachment(4, surfaceAttachment);
 
   window.onResize = [&framebuffer](int width, int height)
   {
@@ -151,7 +151,7 @@ int main()
     auto viewProjUniform =
       opacityPipeline->DeclareUniform({RHI::ShaderSet::_0, RHI::ShaderBinding::_0},
                                       RHI::ShaderType::Vertex);
-    viewProjUniform->AssignBuffer(viewProjUniformBuffer.get(), 0);
+    viewProjUniform->AssignBuffer(viewProjUniformBuffer, 0);
     // set attributes
     SetupCubeInputAttributes(opacityPipeline);
   }
@@ -171,7 +171,7 @@ int main()
   //  accumPipeline->EnableDepthTest(false);
   //  // uniforms
   //  auto viewProjUniform = opacityPipeline->DeclareUniform({0, 1}, RHI::ShaderType::Vertex);
-  //  viewProjUniform->AssignBuffer(viewProjUniformBuffer.get(), 0);
+  //  viewProjUniform->AssignBuffer(viewProjUniformBuffer, 0);
   //  // set attributes
   //  SetupCubeInputAttributes(opacityPipeline);
   //}
@@ -201,8 +201,8 @@ int main()
     auto [width, height] = window.GetSize();
     opacityProcess->SetViewport(width, height);
     opacityProcess->SetScissor(0, 0, width, height);
-    opacityProcess->BindVertexBuffer(0, cubesTransformBuffer.get(), 0);
-    opacityProcess->BindVertexBuffer(1, cubesColorsBuffer.get(), 0);
+    opacityProcess->BindVertexBuffer(0, cubesTransformBuffer, 0);
+    opacityProcess->BindVertexBuffer(1, cubesColorsBuffer, 0);
     opacityProcess->DrawVertices(36, c_MaxCubesCount);
   }
 

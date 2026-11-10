@@ -15,6 +15,8 @@ struct Context final : public IContext
 {
   /// @brief constructor
   explicit Context(const GpuTraits & gpuTraits, LoggingFunc log);
+  /// @brief Completes pending GPU work before releasing retained resources.
+  ~Context() override;
   RESTRICTED_COPY(Context);
 
 public: // IContext interface
@@ -45,7 +47,7 @@ public: // RHI-only API
   memory::MemoryAllocator & GetBuffersAllocator() & noexcept;
   const details::VkObjectsGarbageCollector & GetGarbageCollector() const & noexcept;
 
-  RHI::ITexture * GetNullTexture() const noexcept;
+  TexturePtr GetNullTexture() const noexcept;
 
   template<typename... Args>
   void Log(LogMessageStatus status, const std::format_string<Args...> fmt, Args &&... args)

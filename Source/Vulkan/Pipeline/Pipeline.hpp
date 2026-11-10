@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <CommandsExecution/CommandBuffer.hpp>
 #include <Pipeline/BaseDescriptor.hpp>

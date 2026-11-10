@@ -1,4 +1,4 @@
-#include "Transferer.hpp"
+﻿#include "Transferer.hpp"
 
 #include <TransferPass/TransferAlgorithm.hpp>
 #include <TransferPass/TransferTask.hpp>
@@ -19,7 +19,6 @@ void Transferer::RecordCommands(details::CommandBuffer & commands)
     return;
   for (auto && taskPtr : m_writingTasks)
     taskPtr->RecordCommands(commands);
-  //m_resourcesToSync.clear();
   std::lock_guard lk2{m_execLock};
   m_executingTasks.push_front(std::move(m_writingTasks));
 }
@@ -70,7 +69,7 @@ std::shared_ptr<IAwaitable> Transferer::UploadBuffer(IInternalBuffer & dstBuffer
   auto task = details::UploadBuffer(GetContext(), dstBuffer, srcData, size, offset);
   if (!task)
     return nullptr;
-  WriteNewTask(task, {&dstBuffer});
+  WriteNewTask(task);
   return task;
 }
 
@@ -80,7 +79,7 @@ std::shared_ptr<IAwaitable> Transferer::DownloadBuffer(IInternalBuffer & srcBuff
   auto task = details::DownloadBuffer(GetContext(), srcBuffer, nullptr, size, offset);
   if (!task)
     return nullptr;
-  WriteNewTask(task, {&srcBuffer});
+  WriteNewTask(task);
   return task;
 }
 
@@ -90,7 +89,7 @@ std::shared_ptr<IAwaitable> Transferer::UploadImage(IInternalTexture & dstImage,
   auto task = details::UploadImage(GetContext(), dstImage, args);
   if (!task)
     return nullptr;
-  WriteNewTask(task, {&dstImage});
+  WriteNewTask(task);
   return task;
 }
 
@@ -100,18 +99,18 @@ std::shared_ptr<IAwaitable> Transferer::DownloadImage(IInternalTexture & srcImag
   auto task = details::DownloadImage(GetContext(), srcImage, args);
   if (!task)
     return nullptr;
-  WriteNewTask(task, {&srcImage});
+  WriteNewTask(task);
   return task;
 }
 
-std::shared_ptr<IAwaitable> Transferer::BlitImageToImage(IInternalTexture & dst,
+std::shared_ptr<IAwaitable> Transferer::BlitImageToImage(InternalTexturePtr dst,
                                                          IInternalTexture & src,
                                                          const TextureRegion & region)
 {
-  auto task = details::BlitImageToImage(GetContext(), dst, src, region);
+  auto task = details::BlitImageToImage(GetContext(), *dst, src, region);
   if (!task)
     return nullptr;
-  WriteNewTask(task, {&dst, &src});
+  WriteNewTask(task);
   return task;
 }
 
@@ -120,16 +119,14 @@ std::shared_ptr<IAwaitable> Transferer::GenerateMipmaps(IInternalTexture & textu
   auto task = details::GenerateMipmaps(GetContext(), texture);
   if (!task)
     return nullptr;
-  WriteNewTask(task, {&texture});
+  WriteNewTask(task);
   return task;
 }
 
-void Transferer::WriteNewTask(TrasferTaskPtr task,
-                              std::initializer_list<ResourcePtr> resourcesToSync)
+void Transferer::WriteNewTask(TrasferTaskPtr task)
 {
   std::lock_guard lk{m_writeLock};
   m_writingTasks.push_back(std::move(task));
-  //m_resourcesToSync.insert(m_resourcesToSync.end(), resourcesToSync.begin(), resourcesToSync.end());
 }
 
 } // namespace RHI::vulkan

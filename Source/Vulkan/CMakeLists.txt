@@ -158,6 +158,7 @@ if (RHI_BUILD_TESTS)
     find_package(Catch2 REQUIRED)
     add_executable(RHI_Vulkan_Tests
         "Utils/DescriptorSetLayoutBuilder_test.cpp"
+        "Utils/FastDynamicCast_test.cpp"
         "Memory/LegacySynchronization_test.cpp"
     )
     target_link_libraries(RHI_Vulkan_Tests 

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <deque>
 #include <vector>
 
@@ -42,7 +42,7 @@ public: //IInternalTexture interface
   virtual VkImageViewType GetImageViewType() const noexcept override;
 
 public: // IAttachment interface
-  virtual void BlitTo(ITexture * texture) override;
+  virtual void BlitTo(TexturePtr texture) override;
 
 public: // IInternalAttachment interface
   virtual std::pair<VkImageView, VkSemaphore> AcquireForRendering() override;

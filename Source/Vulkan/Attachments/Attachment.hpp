@@ -1,4 +1,5 @@
-#pragma once
+﻿#pragma once
+#include <memory>
 
 #include <Memory/TextureInterface.hpp>
 #include <RHI.hpp>
@@ -25,5 +26,8 @@ struct IInternalAttachment : public IInternalTexture
 protected:
   VkClearValue m_clearValue;
 };
+
+/// @brief Shared ownership of an internal Vulkan attachment.
+using InternalAttachmentPtr = std::shared_ptr<IInternalAttachment>;
 
 } // namespace RHI::vulkan

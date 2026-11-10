@@ -32,7 +32,7 @@ int main()
   auto colorAttachment =
     ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
   auto framebuffer = ctx->CreateFramebuffer();
-  framebuffer->AddAttachment(0, colorAttachment.get());
+  framebuffer->AddAttachment(0, colorAttachment);
 
   window.onResize = [framebuffer](int width, int height)
   {
@@ -52,7 +52,7 @@ int main()
     auto * sampler = trianglePipeline->DeclareSampler({RHI::ShaderSet::_0, RHI::ShaderBinding::_0},
                                                       RHI::ShaderType::Fragment);
     sampler->SetFilter(RHI::TextureFilteration::Linear, RHI::TextureFilteration::Linear);
-    sampler->AssignImage(texture.get());
+    sampler->AssignImage(texture);
   }
   auto renderPass = ctx->CreateRenderPass(framebuffer, trianglePipeline);
   renderPass->ClearFramebuffer();

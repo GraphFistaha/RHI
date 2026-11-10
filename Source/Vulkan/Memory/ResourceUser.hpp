@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <variant>
 
 #include <Attachments/Attachment.hpp>
@@ -9,7 +9,7 @@
 namespace RHI::vulkan
 {
 using ResourcePtr =
-  std::variant<IInternalBuffer *, IInternalTexture *, uint32_t /*attachmentIndex*/>;
+  std::variant<InternalBufferPtr, InternalTexturePtr, uint32_t /*attachmentIndex*/>;
 
 struct ResourceState final
 {

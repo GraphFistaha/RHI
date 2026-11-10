@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <functional>
 #include <list>
 #include <mutex>
@@ -42,7 +42,7 @@ public:
                                           const UploadImageArgs & args);
   std::shared_ptr<IAwaitable> DownloadImage(IInternalTexture & srcImage,
                                             const DownloadImageArgs & args);
-  std::shared_ptr<IAwaitable> BlitImageToImage(IInternalTexture & dst, IInternalTexture & src,
+  std::shared_ptr<IAwaitable> BlitImageToImage(InternalTexturePtr dst, IInternalTexture & src,
                                                const TextureRegion & region);
   std::shared_ptr<IAwaitable> GenerateMipmaps(IInternalTexture & texture);
 
@@ -52,11 +52,9 @@ private:
   std::mutex m_execLock;
   TasksBatch m_writingTasks;
   std::list<TasksBatch> m_executingTasks;
-  //std::vector<ResourcePtr> m_resourcesToSync;
 
 private:
-  void WriteNewTask(std::shared_ptr<TransferTask> task,
-                    std::initializer_list<ResourcePtr> resourcesToSync);
+  void WriteNewTask(std::shared_ptr<TransferTask> task);
 };
 
 } // namespace RHI::vulkan

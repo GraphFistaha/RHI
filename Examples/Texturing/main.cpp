@@ -36,7 +36,7 @@ int main()
   auto colorAttachment =
     ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
   RHI::FramebufferPtr framebuffer = ctx->CreateFramebuffer();
-  framebuffer->AddAttachment(0, colorAttachment.get());
+  framebuffer->AddAttachment(0, colorAttachment);
 
   window.onResize = [framebuffer](int width, int height)
   {
@@ -59,7 +59,7 @@ int main()
       trianglePipeline->DeclareSampler({RHI::ShaderSet::_0, static_cast<RHI::ShaderBinding>(i)},
                                        RHI::ShaderType::Fragment);
     texture->SetFilter(RHI::TextureFilteration::Linear, RHI::TextureFilteration::Linear);
-    texture->AssignImage(it->get());
+    texture->AssignImage(*it);
     samplers.push_back(texture);
     it = std::next(it);
     if (it == textures.end())
@@ -111,7 +111,7 @@ int main()
         auto it = image_it;
         for (auto && sampler : samplers)
         {
-          sampler->AssignImage(it->get());
+          sampler->AssignImage(*it);
           it = std::next(it);
           if (it == textures.end())
             it = textures.begin();

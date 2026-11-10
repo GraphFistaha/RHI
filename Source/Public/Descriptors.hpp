@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <cstdint>
 #include <memory>
 
@@ -6,6 +6,15 @@ namespace RHI
 {
 struct IBufferGPU;
 struct ITexture;
+struct IAttachment;
+
+/// @brief Shared ownership of a GPU buffer.
+using BufferPtr = std::shared_ptr<IBufferGPU>;
+/// @brief Shared ownership of a texture.
+using TexturePtr = std::shared_ptr<ITexture>;
+/// @brief Shared ownership of a framebuffer attachment.
+using AttachmentPtr = std::shared_ptr<IAttachment>;
+
 
 // clang-format off
 enum class ShaderSlot : uint8_t
@@ -78,18 +87,18 @@ struct ISamplerDescriptor
 struct ISamplerUniformDescriptor : public IUniformDescriptor,
                                    public ISamplerDescriptor
 {
-  virtual void AssignImage(ITexture * texture) = 0;
+  virtual void AssignImage(TexturePtr texture) = 0;
 };
 
 struct ISamplerArrayUniformDescriptor : public IUniformDescriptor,
                                         public ISamplerDescriptor
 {
-  virtual void AssignImage(uint32_t index, ITexture * texture) = 0;
+  virtual void AssignImage(uint32_t index, TexturePtr texture) = 0;
 };
 
 struct IBufferUniformDescriptor : public IUniformDescriptor
 {
-  virtual void AssignBuffer(IBufferGPU * buffer, size_t offset = 0) = 0;
+  virtual void AssignBuffer(BufferPtr buffer, size_t offset = 0) = 0;
   virtual bool IsBufferAssigned() const noexcept = 0;
 };
 

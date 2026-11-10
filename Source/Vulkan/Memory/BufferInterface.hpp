@@ -1,4 +1,5 @@
-#pragma once
+﻿#pragma once
+#include <memory>
 #include <vulkan/vulkan.h>
 
 namespace RHI::vulkan::details
@@ -15,4 +16,7 @@ struct IInternalBuffer
   virtual size_t GetSize() const noexcept = 0;
   virtual details::Synchronizer & GetSynchronizer() & noexcept = 0;
 };
+/// @brief Shared ownership of an internal Vulkan buffer.
+using InternalBufferPtr = std::shared_ptr<IInternalBuffer>;
+
 } // namespace RHI::vulkan

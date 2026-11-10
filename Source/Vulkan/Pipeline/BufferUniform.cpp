@@ -1,4 +1,4 @@
-#include "BufferUniform.hpp"
+﻿#include "BufferUniform.hpp"
 
 #include <Memory/Synchronizer.hpp>
 #include <Pipeline/DescriptorBufferLayout.hpp>
@@ -55,7 +55,7 @@ void BufferUniform::UpdateDescriptorSet(std::span<const VkDescriptorSet> sets) c
   }
 }
 
-void BufferUniform::AssignBuffer(IBufferGPU * buffer, size_t offset)
+void BufferUniform::AssignBuffer(BufferPtr buffer, size_t offset)
 {
   Invalidate();
   m_buffer = FastDynamicCast<IInternalBuffer>(buffer);
@@ -65,7 +65,7 @@ void BufferUniform::AssignBuffer(IBufferGPU * buffer, size_t offset)
 
 bool BufferUniform::IsBufferAssigned() const noexcept
 {
-  return m_buffer;
+  return static_cast<bool>(m_buffer);
 }
 
 void BufferUniform::CollectBarriers(std::vector<Barrier> & barriers) const
@@ -85,5 +85,6 @@ void BufferUniform::Invalidate()
 void BufferUniform::SetInvalid()
 {
 }
+
 
 } // namespace RHI::vulkan

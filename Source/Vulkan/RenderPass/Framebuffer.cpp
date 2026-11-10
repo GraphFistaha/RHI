@@ -1,5 +1,6 @@
-#include "Framebuffer.hpp"
+﻿#include "Framebuffer.hpp"
 
+#include <Private/FastDynamicCast.hpp>
 #include <format>
 
 #include <Attachments/SurfacedAttachment.hpp>
@@ -84,7 +85,7 @@ bool Framebuffer::Invalidate(std::span<const VkImageUsageFlags> attachmentsUsage
       throw std::runtime_error("Framebuffer has no attachments");
 
     // rebuilt attachment for each usage
-    for (size_t i = 0; auto * attachment : m_attachments)
+    for (size_t i = 0; const auto & attachment : m_attachments)
     {
       if (attachment)
       {
@@ -97,7 +98,7 @@ bool Framebuffer::Invalidate(std::span<const VkImageUsageFlags> attachmentsUsage
     const VkExtent3D extent = m_attachments[0]->GetInternalExtent();
     // all attachments must have equal count of buffers
     assert(std::all_of(m_attachments.begin(), m_attachments.end(),
-                       [buffersCount, extent](IInternalAttachment * att)
+                       [buffersCount, extent](const auto & att)
                        {
                          return buffersCount == att->GetBuffering() &&
                                 att->GetInternalExtent() == extent;
@@ -135,12 +136,12 @@ bool Framebuffer::Invalidate(std::span<const VkImageUsageFlags> attachmentsUsage
   //}
 }
 
-std::span<IInternalAttachment *> Framebuffer::GetAttachments() noexcept
+std::span<const InternalAttachmentPtr> Framebuffer::GetAttachments() noexcept
 {
   return m_attachments;
 }
 
-IInternalAttachment * Framebuffer::GetAttachment(uint32_t idx) const
+InternalAttachmentPtr Framebuffer::GetAttachment(uint32_t idx) const
 {
   return m_attachments[idx];
 }
@@ -148,9 +149,9 @@ IInternalAttachment * Framebuffer::GetAttachment(uint32_t idx) const
 RHI::SamplesCount Framebuffer::CalcSamplesCount() const noexcept
 {
   // find first not SurfacedAttachment and return it's value
-  for (auto * attachment : m_attachments)
+  for (const auto & attachment : m_attachments)
   {
-    if (dynamic_cast<GenericAttachment *>(attachment) != nullptr)
+    if (dynamic_cast<GenericAttachment *>(attachment.get()) != nullptr)
       return attachment->GetSamplesCount();
   }
   return RHI::SamplesCount::One;
@@ -169,7 +170,7 @@ RenderTargetInfo Framebuffer::BeginFrame()
   RenderTargetInfo result;
   bool success = true;
 
-  for (auto * attachment : m_attachments)
+  for (const auto & attachment : m_attachments)
   {
     if (attachment && success)
     {
@@ -196,7 +197,8 @@ RenderTargetInfo Framebuffer::BeginFrame()
 
 void Framebuffer::CollectResources(std::vector<ResourcePtr> & resources) const
 {
-  resources.insert(resources.end(), m_attachments.begin(), m_attachments.end());
+  for (const auto & attachment : m_attachments)
+    resources.emplace_back(attachment);
 }
 
 void Framebuffer::EndFrame(VkSemaphore renderPassSemaphore)
@@ -208,28 +210,21 @@ void Framebuffer::EndFrame(VkSemaphore renderPassSemaphore)
   }
 }
 
-void Framebuffer::AddAttachment(uint32_t binding, IAttachment * attachment)
+void Framebuffer::AddAttachment(uint32_t binding, AttachmentPtr attachment)
 {
-  while (m_attachments.size() < binding + 1)
-  {
-    m_attachments.push_back(nullptr);
-  }
+  auto internalAttachment = FastDynamicCast<IInternalAttachment>(std::move(attachment));
+  if (!internalAttachment)
+    throw std::runtime_error("Failed to cast attachment to IInternalAttachment");
 
-  if (IInternalAttachment * ptr = dynamic_cast<IInternalAttachment *>(attachment))
-  {
-    //ptr->SetBuffering(m_framesCount);
-    m_attachments[binding] = ptr;
-    m_attachmentsChanged = true;
-  }
-  else
-  {
-    throw std::runtime_error("Failed to cast ITexture * to IInternalAttachment *");
-  }
+  if (m_attachments.size() <= binding)
+    m_attachments.resize(static_cast<size_t>(binding) + 1);
+  m_attachments[binding] = std::move(internalAttachment);
+  m_attachmentsChanged = true;
 }
 
 void Framebuffer::Resize(uint32_t width, uint32_t height)
 {
-  for (auto * attachment : m_attachments)
+  for (const auto & attachment : m_attachments)
     if (attachment)
       attachment->Resize(VkExtent2D(width, height));
   //TODO: return
@@ -243,5 +238,6 @@ RHI::TexelIndex Framebuffer::GetExtent() const
   return {static_cast<texel_t>(internalExtent.width), static_cast<texel_t>(internalExtent.height),
           static_cast<texel_t>(internalExtent.depth)};
 }
+
 
 } // namespace RHI::vulkan

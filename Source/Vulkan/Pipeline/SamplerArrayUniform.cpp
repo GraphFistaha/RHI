@@ -1,5 +1,6 @@
-#include "SamplerArrayUniform.hpp"
+﻿#include "SamplerArrayUniform.hpp"
 
+#include <Private/FastDynamicCast.hpp>
 #include <Memory/Synchronizer.hpp>
 #include <Pipeline/DescriptorBufferLayout.hpp>
 #include <Pipeline/Pipeline.hpp>
@@ -15,7 +16,7 @@ SamplerArrayUniform::SamplerArrayUniform(Context & ctx, Pipeline & pipeline, siz
   : BaseDescriptor(ctx, pipeline, type, index, arrayIndex)
 {
   m_builder.Reset();
-  m_boundTextures.resize(size, dynamic_cast<IInternalTexture *>(ctx.GetNullTexture()));
+  m_boundTextures.resize(size, FastDynamicCast<IInternalTexture>(ctx.GetNullTexture()));
 }
 
 SamplerArrayUniform::~SamplerArrayUniform()
@@ -56,7 +57,7 @@ void SamplerArrayUniform::UpdateDescriptorSet(std::span<const VkDescriptorSet> s
   {
     assert(m_sampler);
     std::vector<VkDescriptorImageInfo> infos;
-    for (auto * texture : m_boundTextures)
+    for (const auto & texture : m_boundTextures)
     {
       assert(texture != nullptr);
       auto && imageInfo = infos.emplace_back();
@@ -82,7 +83,7 @@ void SamplerArrayUniform::CollectBarriers(std::vector<Barrier> & barriers) const
   const ResourceState requiredState{VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
                                     VK_ACCESS_2_SHADER_READ_BIT,
                                     VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
-  for (auto * texture : m_boundTextures)
+  for (const auto & texture : m_boundTextures)
   {
     if (texture)
       barriers.push_back({texture, requiredState});
@@ -106,10 +107,10 @@ void SamplerArrayUniform::SetInvalid()
   m_invalidSampler = true;
 }
 
-void SamplerArrayUniform::AssignImage(uint32_t index, ITexture * image)
+void SamplerArrayUniform::AssignImage(uint32_t index, TexturePtr image)
 {
-  m_boundTextures[index] = image ? dynamic_cast<IInternalTexture *>(image)
-                                 : dynamic_cast<IInternalTexture *>(GetContext().GetNullTexture());
+  m_boundTextures[index] = image ? FastDynamicCast<IInternalTexture>(image)
+                                 : FastDynamicCast<IInternalTexture>(GetContext().GetNullTexture());
   m_shouldUpdate = true;
 }
 
@@ -127,4 +128,5 @@ void SamplerArrayUniform::SetFilter(RHI::TextureFilteration minFilter,
   m_builder.SetFilter(minFilter, magFilter);
   m_invalidSampler = true;
 }
+
 } // namespace RHI::vulkan

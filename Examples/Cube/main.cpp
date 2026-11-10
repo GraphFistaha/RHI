@@ -122,16 +122,16 @@ int main()
                           RHI::RenderBuffering::Triple, RHI::SamplesCount::Eight);
 
   auto framebuffer = ctx->CreateFramebuffer();
-  framebuffer->AddAttachment(2, surfaceAttachment.get());
-  framebuffer->AddAttachment(1, depthAttachment.get());
-  framebuffer->AddAttachment(0, colorAttachment.get());
+  framebuffer->AddAttachment(2, surfaceAttachment);
+  framebuffer->AddAttachment(1, depthAttachment);
+  framebuffer->AddAttachment(0, colorAttachment);
 
   const auto floorTexture = UploadTexture("floor.jpg", ctx.get(), false);
   const auto containerTexture = UploadTexture("container.png", ctx.get(), false);
   CubesRenderer renderer(*ctx);
   renderer.BindDrawSurface(framebuffer);
-  renderer.BindTexture(0, floorTexture.get());
-  renderer.BindTexture(1, containerTexture.get());
+  renderer.BindTexture(0, floorTexture);
+  renderer.BindTexture(1, containerTexture);
 
   window.onResize = [framebuffer, &window, &camera, &renderer](int width, int height)
   {

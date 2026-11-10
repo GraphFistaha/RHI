@@ -205,7 +205,7 @@ bool SubpassGraph::Compile()
 }
 
 void SubpassGraph::SynchronizeAttachmentsDuringRenderPass(
-  SubpassIndex subpassIndex, std::span<IInternalAttachment *> attachments) const
+  SubpassIndex subpassIndex, std::span<const InternalAttachmentPtr> attachments) const
 {
   if (!m_renderPass)
     throw std::logic_error("Attachment state tracking requires a compiled graph");

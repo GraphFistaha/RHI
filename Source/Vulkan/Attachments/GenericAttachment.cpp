@@ -1,5 +1,6 @@
-#include "GenericAttachment.hpp"
+﻿#include "GenericAttachment.hpp"
 
+#include <Private/FastDynamicCast.hpp>
 #include <ImageUtils/ImageUtils.hpp>
 #include <ImageUtils/InternalImageTraits.hpp>
 #include <Utils/CastHelper.hpp>
@@ -69,12 +70,12 @@ size_t GenericAttachment::Size() const
                          [](size_t acc, auto && img) { return acc + img.Size(); });
 }
 
-void GenericAttachment::BlitTo(ITexture * texture)
+void GenericAttachment::BlitTo(TexturePtr texture)
 {
-  if (auto * ptr = dynamic_cast<IInternalTexture *>(texture))
+  if (auto ptr = FastDynamicCast<IInternalTexture>(texture))
     GetContext()
       .GetTransferer(QueueType::Graphics)
-      .BlitImageToImage(*ptr, *this, RHI::TextureRegion{});
+      .BlitImageToImage(std::move(ptr), *this, RHI::TextureRegion{});
 }
 
 void GenericAttachment::SetClearValue(float r, float g, float b, float a)

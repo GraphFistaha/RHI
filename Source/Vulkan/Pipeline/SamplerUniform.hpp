@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <Memory/TextureInterface.hpp>
 #include <Pipeline/BaseDescriptor.hpp>
@@ -25,7 +25,7 @@ public: // ISamplerDescriptor interface
                          RHI::TextureFilteration magFilter) noexcept override;
 
 public: // ISamplerUniformDescriptor interface
-  virtual void AssignImage(ITexture * image) override;
+  virtual void AssignImage(TexturePtr image) override;
 
 public:
   virtual void UpdateDescriptorSet(std::span<const VkDescriptorSet> sets) const override;
@@ -51,7 +51,7 @@ public: // public internal API
 
 private:
   mutable std::atomic_bool m_shouldUpdate = false;
-  IInternalTexture * m_boundTexture = nullptr;
+  InternalTexturePtr m_boundTexture;
   VkSampler m_sampler = VK_NULL_HANDLE;
   utils::SamplerBuilder m_builder;
   bool m_invalidSampler = true;

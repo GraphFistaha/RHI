@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <bitset>
 #include <span>
@@ -32,7 +32,7 @@ public: // IFramebuffer interface
   /// @brief adds attachment to all frames
   /// @param binding - index of binding
   /// @param args - arguments for image creation
-  virtual void AddAttachment(uint32_t binding, IAttachment * attachment) override;
+  virtual void AddAttachment(uint32_t binding, AttachmentPtr attachment) override;
 
   virtual void Resize(uint32_t width, uint32_t height) override;
   virtual RHI::TexelIndex GetExtent() const override;
@@ -50,16 +50,17 @@ public: // RHI-only API
   /// finish rendering
   void EndFrame(VkSemaphore renderPassSemaphore);
 
-  //TODO: shared_ptr
-  std::span<IInternalAttachment *> GetAttachments() noexcept;
-  IInternalAttachment * GetAttachment(uint32_t idx) const;
+  /// @brief Shared attachments retained by the framebuffer.
+  std::span<const InternalAttachmentPtr> GetAttachments() noexcept;
+  /// @brief Returns shared ownership of the attachment at the specified index.
+  InternalAttachmentPtr GetAttachment(uint32_t idx) const;
   RHI::SamplesCount CalcSamplesCount() const noexcept;
   VkExtent3D GetInternalExtent() const noexcept;
   //std::span<const VkAttachmentDescription> GetAttachementsDescription() const noexcept;
 
 protected:
-  //TODO: shared_ptr
-  std::vector<IInternalAttachment *> m_attachments; //sort by count of buffers
+  /// @brief Shared attachments retained by the framebuffer.
+  std::vector<InternalAttachmentPtr> m_attachments; //sort by count of buffers
   bool m_attachmentsChanged = false;
 };
 

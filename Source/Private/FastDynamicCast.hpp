@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <memory>
 #include <type_traits>
 
@@ -30,7 +30,11 @@ std::shared_ptr<Derived> FastDynamicCast(std::shared_ptr<Base> base) noexcept
 #ifndef RHI_FAST_DYNAMIC_CAST
   return std::dynamic_pointer_cast<Derived>(base);
 #else
-  return std::static_pointer_cast<Derived>(base);
+  // Sibling interfaces require a runtime cross-cast even in optimized builds.
+  if constexpr (requires { static_cast<Derived *>(base.get()); })
+    return std::static_pointer_cast<Derived>(base);
+  else
+    return std::dynamic_pointer_cast<Derived>(base);
 #endif
 }
 } // namespace RHI

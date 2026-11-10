@@ -34,7 +34,7 @@ int main()
   auto colorAttachment =
     ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
   RHI::FramebufferPtr framebuffer = ctx->CreateFramebuffer();
-  framebuffer->AddAttachment(0, colorAttachment.get());
+  framebuffer->AddAttachment(0, colorAttachment);
 
   // create pipeline for triangle. Here we can configure gpu pipeline for rendering
   auto trianglePipeline = ctx->CreatePipeline();
@@ -48,7 +48,7 @@ int main()
   RHI::ISamplerUniformDescriptor * sampler =
     trianglePipeline->DeclareSampler({RHI::ShaderSet::_0, RHI::ShaderBinding::_0},
                                      RHI::ShaderType::Fragment);
-  sampler->AssignImage(textureArray.get());
+  sampler->AssignImage(textureArray);
 
   auto renderPass = ctx->CreateRenderPass(framebuffer, trianglePipeline);
   {

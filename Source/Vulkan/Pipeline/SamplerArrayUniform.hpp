@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <Memory/TextureInterface.hpp>
 #include <Pipeline/BaseDescriptor.hpp>
@@ -40,7 +40,7 @@ public: // IUniformDescriptor interface
   }
 
 public: // ISamplerArrayUniformDescriptor interface
-  virtual void AssignImage(uint32_t index, ITexture * image) override;
+  virtual void AssignImage(uint32_t index, TexturePtr image) override;
 
 public: // IInvalidable interface
   virtual void Invalidate() override;
@@ -52,7 +52,7 @@ public: // public internal API
 
 private:
   mutable std::atomic_bool m_shouldUpdate = false;
-  std::vector<IInternalTexture *> m_boundTextures;
+  std::vector<InternalTexturePtr> m_boundTextures;
   VkSampler m_sampler = VK_NULL_HANDLE;
   utils::SamplerBuilder m_builder;
   bool m_invalidSampler = true;

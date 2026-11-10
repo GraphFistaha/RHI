@@ -75,7 +75,7 @@ public:
   /// Attachments must be alive, in graph index order, and have exactly the registered count.
   /// Boundary sentinels select initial/final states; unused subpass attachments retain tracked state.
   void SynchronizeAttachmentsDuringRenderPass(SubpassIndex subpassIndex,
-                                              std::span<IInternalAttachment *> attachments) const;
+                                              std::span<const InternalAttachmentPtr> attachments) const;
 
   VkRenderPass GetHandle() const noexcept { return m_renderPass; }
 

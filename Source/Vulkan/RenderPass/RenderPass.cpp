@@ -145,14 +145,14 @@ void RenderPass::SetScissor(int32_t x, int32_t y, std::uint32_t width, std::uint
   m_subpasses.back()->SetScissor(x, y, width, height);
 }
 
-void RenderPass::BindVertexBuffer(std::uint32_t binding, IBufferGPU * buffer, std::uint32_t offset)
+void RenderPass::BindVertexBuffer(std::uint32_t binding, BufferPtr buffer, std::uint32_t offset)
 {
-  m_subpasses.back()->BindVertexBuffer(binding, buffer, offset);
+  m_subpasses.back()->BindVertexBuffer(binding, std::move(buffer), offset);
 }
 
-void RenderPass::BindIndexBuffer(IBufferGPU * buffer, IndexType type, std::uint32_t offset)
+void RenderPass::BindIndexBuffer(BufferPtr buffer, IndexType type, std::uint32_t offset)
 {
-  m_subpasses.back()->BindIndexBuffer(buffer, type, offset);
+  m_subpasses.back()->BindIndexBuffer(std::move(buffer), type, offset);
 }
 
 void RenderPass::PushConstant(const void * data, size_t size)
@@ -249,5 +249,6 @@ void RenderPass::Invalidate()
     }
   }
 }
+
 
 } // namespace RHI::vulkan

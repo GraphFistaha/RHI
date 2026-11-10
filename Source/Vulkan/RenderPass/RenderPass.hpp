@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <atomic>
 #include <functional>
 #include <tuple>
@@ -64,12 +64,11 @@ public: // Commands
   virtual void SetScissor(int32_t x, int32_t y, std::uint32_t width, std::uint32_t height) override;
 
   /// @brief binds buffer as input attribute data
-  virtual void BindVertexBuffer(std::uint32_t binding, IBufferGPU * buffer,
+  virtual void BindVertexBuffer(std::uint32_t binding, BufferPtr buffer,
                                 std::uint32_t offset = 0) override;
 
   /// @brief binds buffer as index buffer
-  virtual void BindIndexBuffer(IBufferGPU * buffer, IndexType type,
-                               std::uint32_t offset = 0) override;
+  virtual void BindIndexBuffer(BufferPtr buffer, IndexType type, std::uint32_t offset = 0) override;
 
   virtual void PushConstant(const void * data, size_t size) override;
 

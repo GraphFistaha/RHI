@@ -56,8 +56,8 @@ public: // draw Commands
                            std::uint32_t firstInstance = 0);
   void SetViewport(float width, float height);
   void SetScissor(int32_t x, int32_t y, std::uint32_t width, std::uint32_t height);
-  void BindVertexBuffer(std::uint32_t binding, IBufferGPU * buffer, std::uint32_t offset = 0);
-  void BindIndexBuffer(IBufferGPU * buffer, IndexType type, std::uint32_t offset = 0);
+  void BindVertexBuffer(std::uint32_t binding, BufferPtr buffer, std::uint32_t offset = 0);
+  void BindIndexBuffer(BufferPtr buffer, IndexType type, std::uint32_t offset = 0);
   void PushConstant(const void * data, size_t size);
 
 public:

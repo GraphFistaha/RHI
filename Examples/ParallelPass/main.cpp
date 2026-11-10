@@ -77,7 +77,7 @@ int main()
   RHI::AttachmentPtr colorAttachment =
     ctx->CreateSurfacedAttachment(window.GetDrawSurface(), RHI::RenderBuffering::Triple);
   auto framebuffer = ctx->CreateFramebuffer();
-  framebuffer->AddAttachment(0, colorAttachment.get());
+  framebuffer->AddAttachment(0, colorAttachment);
 
   Renderer triangleRenderer(*ctx, framebuffer);
 
@@ -138,8 +138,8 @@ Renderer::Renderer(RHI::IContext & ctx, RHI::FramebufferPtr framebuffer)
     auto extent = m_fbo->GetExtent();
     process->SetViewport(static_cast<float>(extent[0]), static_cast<float>(extent[1]));
     process->SetScissor(0, 0, static_cast<uint32_t>(extent[0]), static_cast<uint32_t>(extent[1]));
-    process->BindVertexBuffer(0, m_vertexBuffer.get(), 0);
-    process->BindIndexBuffer(m_indexBuffer.get(), RHI::IndexType::UINT32);
+    process->BindVertexBuffer(0, m_vertexBuffer, 0);
+    process->BindIndexBuffer(m_indexBuffer, RHI::IndexType::UINT32);
     process->DrawIndexedVertices(IndicesCount, 1);
   }
   m_renderPass = std::move(process);

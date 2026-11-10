@@ -1,4 +1,5 @@
-#pragma once
+﻿#pragma once
+#include <memory>
 
 #include <RHI.hpp>
 #include <vulkan/vulkan.hpp>
@@ -26,5 +27,8 @@ struct IInternalTexture
   virtual VkImageViewType GetImageViewType() const noexcept = 0;
   virtual details::Synchronizer & GetSynchronizer() & noexcept = 0;
 };
+
+/// @brief Shared ownership of an internal Vulkan texture.
+using InternalTexturePtr = std::shared_ptr<IInternalTexture>;
 
 } // namespace RHI::vulkan

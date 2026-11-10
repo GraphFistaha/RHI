@@ -2,6 +2,7 @@
 
 #include <Memory/Synchronizer.hpp>
 #include <Private/Overload.hpp>
+#include <Private/FastDynamicCast.hpp>
 #include <RenderPass/RenderPass.hpp>
 #include <RenderPass/SubpassGraph.hpp>
 #include <Utils/CastHelper.hpp>
@@ -36,14 +37,14 @@ void SubpassInfo::AddDependenciesTo(SubpassGraph & graph, SubpassIndex index) co
   for (auto && [resource, requiredState] : m_barriers)
   {
     std::visit(std::overload(
-                 [&graph, index, requiredState](IInternalBuffer * buffer)
+                 [&graph, index, requiredState](const InternalBufferPtr & buffer)
                  {
                    if (!buffer)
                      return;
                    graph.AddSelfDependency(index, buffer->GetSynchronizer().GetState(),
                                            requiredState);
                  },
-                 [&graph, index, requiredState](IInternalTexture * texture)
+                 [&graph, index, requiredState](const InternalTexturePtr & texture)
                  {
                    if (!texture)
                      return;
@@ -111,11 +112,12 @@ void SubpassInfo::SetScissor(int32_t x, int32_t y, std::uint32_t width, std::uin
   m_commands.push_back(task);
 }
 
-void SubpassInfo::BindVertexBuffer(std::uint32_t binding, IBufferGPU * buffer, std::uint32_t offset)
+void SubpassInfo::BindVertexBuffer(std::uint32_t binding, BufferPtr buffer, std::uint32_t offset)
 {
-  auto * internalBuffer = FastDynamicCast<IInternalBuffer>(buffer);
+  auto internalBuffer = FastDynamicCast<IInternalBuffer>(std::move(buffer));
   if (!internalBuffer)
     return;
+  m_drawBarriers.reserve(m_drawBarriers.size() + 1);
   auto task = [=](details::CommandBuffer & commands)
   {
     VkDeviceSize vkOffset = offset;
@@ -129,11 +131,12 @@ void SubpassInfo::BindVertexBuffer(std::uint32_t binding, IBufferGPU * buffer, s
                    VK_ACCESS_2_VERTEX_ATTRIBUTE_READ_BIT, VK_IMAGE_LAYOUT_UNDEFINED}});
 }
 
-void SubpassInfo::BindIndexBuffer(IBufferGPU * buffer, IndexType type, std::uint32_t offset)
+void SubpassInfo::BindIndexBuffer(BufferPtr buffer, IndexType type, std::uint32_t offset)
 {
-  auto * internalBuffer = FastDynamicCast<IInternalBuffer>(buffer);
+  auto internalBuffer = FastDynamicCast<IInternalBuffer>(std::move(buffer));
   if (!internalBuffer)
     return;
+  m_drawBarriers.reserve(m_drawBarriers.size() + 1);
   auto task = [=](details::CommandBuffer & commands)
   {
     commands.PushCommand(vkCmdBindIndexBuffer, internalBuffer->GetHandle(), VkDeviceSize{offset},
@@ -142,8 +145,8 @@ void SubpassInfo::BindIndexBuffer(IBufferGPU * buffer, IndexType type, std::uint
   m_commands.push_back(task);
 
   m_drawBarriers.push_back(
-    {internalBuffer, ResourceState{VK_PIPELINE_STAGE_2_INDEX_INPUT_BIT, VK_ACCESS_2_INDEX_READ_BIT,
-                                   VK_IMAGE_LAYOUT_UNDEFINED}});
+    {internalBuffer, ResourceState{VK_PIPELINE_STAGE_2_INDEX_INPUT_BIT,
+                                         VK_ACCESS_2_INDEX_READ_BIT, VK_IMAGE_LAYOUT_UNDEFINED}});
 }
 
 void SubpassInfo::PushConstant(const void * data, size_t size)
@@ -176,27 +179,27 @@ void SubpassInfo::RecordCommands(details::CommandBuffer & commands)
 
 void SubpassInfo::ResetSynchronization() const
 {
-  constexpr ResourcePtr nullPtr = static_cast<IInternalTexture *>(nullptr);
-  ResourcePtr prevPtr = static_cast<IInternalTexture *>(nullptr);
+  const ResourcePtr nullPtr = InternalTexturePtr{};
+  ResourcePtr prevPtr = nullPtr;
   // reset synchronization in the begining of pass
   for (auto && barrier : m_barriers)
   {
     if (prevPtr == nullPtr || barrier.first != prevPtr)
     {
       std::visit(std::overload(
-                   [](IInternalBuffer * buffer)
+                   [](const InternalBufferPtr & buffer)
                    {
                      if (buffer)
                        buffer->GetSynchronizer().ResetSynchronization();
                    },
-                   [](IInternalTexture * texture)
+                   [](const InternalTexturePtr & texture)
                    {
                      if (texture)
                        texture->GetSynchronizer().ResetSynchronization();
                    },
                    [this](uint32_t attachmentIndex)
                    {
-                     if (auto * attachment =
+                     if (auto attachment =
                            GetRenderPass().GetFramebuffer()->GetAttachment(attachmentIndex))
                        attachment->GetSynchronizer().ResetSynchronization();
                    }),
@@ -212,14 +215,14 @@ void SubpassInfo::SynchroniseResources(SynchronizationFilter filter,
   for (auto && barrier : m_barriers)
   {
     std::visit(std::overload(
-                 [&commands, filter, state = barrier.second](IInternalBuffer * buffer)
+                 [&commands, filter, state = barrier.second](const InternalBufferPtr & buffer)
                  {
                    if (buffer && FilterSatisfied(filter, SynchronizationFilter::BufferOnly))
                      buffer->GetSynchronizer().RequireSynchronize(state.currentStage,
                                                                   state.requiredAccess, commands,
                                                                   state.requiredLayout);
                  },
-                 [&commands, filter, state = barrier.second](IInternalTexture * texture)
+                 [&commands, filter, state = barrier.second](const InternalTexturePtr & texture)
                  {
                    if (texture && FilterSatisfied(filter, SynchronizationFilter::ImageOnly))
                      texture->GetSynchronizer().RequireSynchronize(state.currentStage,
@@ -230,7 +233,7 @@ void SubpassInfo::SynchroniseResources(SynchronizationFilter filter,
                  {
                    if (!FilterSatisfied(filter, SynchronizationFilter::AttachmentOnly))
                      return;
-                   if (auto * attachment =
+                   if (auto attachment =
                          GetRenderPass().GetFramebuffer()->GetAttachment(attachmentIndex))
                      attachment->GetSynchronizer().RequireSynchronize(state.currentStage,
                                                                       state.requiredAccess,
@@ -249,5 +252,6 @@ void SubpassInfo::CollectBarriers()
                     { return a.first > b.first; }); // sort to equal pointers stay close
   m_barriers = std::move(newBarriers);
 }
+
 
 } // namespace RHI::vulkan

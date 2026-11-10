@@ -1,4 +1,4 @@
-#include "SurfacedAttachment.hpp"
+﻿#include "SurfacedAttachment.hpp"
 
 #include <format>
 
@@ -126,7 +126,7 @@ VkImageViewType SurfacedAttachment::GetImageViewType() const noexcept
   return VK_IMAGE_VIEW_TYPE_2D;
 }
 
-void SurfacedAttachment::BlitTo(ITexture * texture)
+void SurfacedAttachment::BlitTo(TexturePtr texture)
 {
   //if (auto * ptr = dynamic_cast<RHI::vulkan::IInternalTexture *>(texture))
   //  GetContext().GetTransferer().BlitImageToImage(*ptr, *this);
