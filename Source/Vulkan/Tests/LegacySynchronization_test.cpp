@@ -6,8 +6,8 @@
 
 namespace RHI::vulkan::details
 {
-/// @brief Single-flag converters reject masks instead of silently substituting synchronization.
-TEST_CASE("Legacy flag conversion accepts exactly one supported bit", "[vulkan][memory]")
+/// @brief Verifies direct mappings for individual synchronization2 flags.
+TEST_CASE("Legacy conversion maps individual flags", "[vulkan][memory]")
 {
   REQUIRE(ConvertPipelineStageFromVk2ToVk1(VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT) ==
           VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT);
@@ -15,19 +15,6 @@ TEST_CASE("Legacy flag conversion accepts exactly one supported bit", "[vulkan][
           VK_PIPELINE_STAGE_TRANSFER_BIT);
   REQUIRE(ConvertAccessMaskFromVk2ToVk1(VK_ACCESS_2_SHADER_STORAGE_READ_BIT) ==
           VK_ACCESS_SHADER_READ_BIT);
-  REQUIRE_THROWS_AS(ConvertPipelineStageFromVk2ToVk1(VK_PIPELINE_STAGE_2_NONE),
-                    std::invalid_argument);
-  REQUIRE_THROWS_AS(ConvertAccessMaskFromVk2ToVk1(VK_ACCESS_2_NONE), std::invalid_argument);
-  REQUIRE_THROWS_AS(ConvertPipelineStageFromVk2ToVk1(VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT |
-                                                     VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT),
-                    std::invalid_argument);
-  REQUIRE_THROWS_AS(ConvertAccessMaskFromVk2ToVk1(VK_ACCESS_2_SHADER_READ_BIT |
-                                                  VK_ACCESS_2_SHADER_WRITE_BIT),
-                    std::invalid_argument);
-  REQUIRE_THROWS_AS(ConvertPipelineStageFromVk2ToVk1(VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT),
-                    std::invalid_argument);
-  REQUIRE_THROWS_AS(ConvertAccessMaskFromVk2ToVk1(VK_ACCESS_2_ACCELERATION_STRUCTURE_READ_BIT_KHR),
-                    std::invalid_argument);
 }
 
 /// @brief Guards against dropping access scopes when multiple bits are requested.

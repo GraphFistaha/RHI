@@ -1,9 +1,7 @@
 ﻿# Vulkan unit tests
 
-Place backend unit tests beside the implementation, for example
-`Utils/DescriptorSetLayoutBuilder.hpp`, `DescriptorSetLayoutBuilder.cpp`, and
-`DescriptorSetLayoutBuilder_test.cpp`. Add each test source explicitly to the
-`RHI_Vulkan_Tests` source list in this directory's `CMakeLists.txt`.
+Place backend unit tests in `Source/Vulkan/Tests` and list each test source in
+that directory's `CMakeLists.txt` under `RHI_Vulkan_Tests`.
 
 `RHI_BUILD_TESTS=ON` enables the Catch2 executable and its CTest registration.
 With tests disabled, backend sources compile directly into RHI. With tests enabled,

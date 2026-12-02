@@ -1,8 +1,11 @@
-﻿#include <stdexcept>
+﻿#include <cstdint>
+#include <stdexcept>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <Utils/DescriptorSetLayoutBuilder.hpp>
+#include <vulkan/vulkan.h>
+
 
 namespace RHI::vulkan::utils
 {
