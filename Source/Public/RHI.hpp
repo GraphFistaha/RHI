@@ -198,14 +198,6 @@ enum class IndexType : uint8_t
 
 //----------------- Images ---------------------
 
-//TODO: Remove this interface
-struct IInvalidable
-{
-  virtual ~IInvalidable() = default;
-  virtual void SetInvalid() = 0;
-  virtual void Invalidate() = 0;
-};
-
 struct IAwaitable
 {
   virtual ~IAwaitable() = default;

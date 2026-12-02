@@ -42,7 +42,7 @@ public: // IUniformDescriptor interface
 public: // ISamplerArrayUniformDescriptor interface
   virtual void AssignImage(uint32_t index, TexturePtr image) override;
 
-public: // IInvalidable interface
+public:
   virtual void Invalidate() override;
   void SetInvalid();
 

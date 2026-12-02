@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <Pipeline/BaseDescriptor.hpp>
 #include <RHI.hpp>
@@ -20,7 +20,7 @@ struct InputAttachmentUniform final : public details::BaseDescriptor
 public: // IResourceUser
   virtual void CollectBarriers(std::vector<Barrier> & barriers) const override;
 
-public: // IInvalidable interface
+public:
   virtual void Invalidate() override;
   void SetInvalid();
 

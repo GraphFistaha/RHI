@@ -41,7 +41,7 @@ public: // IUniformDescriptor interface
     return BaseDescriptor::GetArrayIndex();
   }
 
-public: // IInvalidable interface
+public:
   virtual void Invalidate() override;
   void SetInvalid();
 

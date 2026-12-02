@@ -37,7 +37,7 @@ public: // IUniformDescriptor interface
 public: // IResourceUser
   virtual void CollectBarriers(std::vector<Barrier> & barriers) const override;
 
-public: // IInvalidable interface
+public:
   virtual void Invalidate() override;
   void SetInvalid();
 
