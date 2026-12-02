@@ -1,4 +1,5 @@
 #pragma once
+#include <atomic>
 #include <functional>
 
 #include <CommandsExecution/CommandBuffer.hpp>
@@ -6,6 +7,7 @@
 #include <Private/OwnedBy.hpp>
 #include <RHI.hpp>
 #include <vulkan/vulkan.hpp>
+
 
 namespace RHI::vulkan
 {

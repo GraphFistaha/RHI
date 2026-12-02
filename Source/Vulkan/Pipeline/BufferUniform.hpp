@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <atomic>
+
 #include <Memory/BufferInterface.hpp>
 #include <Pipeline/BaseDescriptor.hpp>
 #include <RHI.hpp>

@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include <atomic>
+
 #include <Memory/TextureInterface.hpp>
 #include <Pipeline/BaseDescriptor.hpp>
 #include <RHI.hpp>
