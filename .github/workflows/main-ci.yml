@@ -75,7 +75,17 @@ jobs:
     - name: Build project
       run: cmake --build out/build/${{ matrix.preset }} --parallel 2
 
-    - name: Run tests
+    - name: Run tests (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $runEnv = @(Get-ChildItem -Path 'out/build/${{ matrix.preset }}/conan' -Filter conanrun.ps1 -Recurse -File)
+        if ($runEnv.Count -ne 1) { throw "Expected exactly one Conan runtime environment script" }
+        . $runEnv[0].FullName
+        ctest --preset test-${{ matrix.preset }}
+
+    - name: Run tests (Linux)
+      if: runner.os == 'Linux'
       run: ctest --preset test-${{ matrix.preset }}
 
     - name: Install project
