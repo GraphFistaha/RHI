@@ -11,7 +11,7 @@
 #include <stb_image.h>
 // clang-format on
 
-#include <rectpack2D/finders_interface.h>
+#include <rectpack2d/finders_interface.h>
 
 
 void ConsoleLog(RHI::LogMessageStatus status, const std::string & message)
